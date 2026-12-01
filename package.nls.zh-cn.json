@@ -1,5 +1,6 @@
 {
-  "extension.description": "在 VS Code 源代码管理中查看修改前后图片和像素差异图，支持 Git LFS。",
+  "extension.description": "在 VS Code 源代码管理或资源管理器中对比图片并查看像素差异，支持 Git LFS。",
+  "extension.compareSelectedImages": "使用 Git Image Diff 对比",
   "extension.comparisonInput": "Git 图片三栏对比",
   "extension.workspaceTrust": "读取 Git LFS 对象需要受信任的工作区。"
 }

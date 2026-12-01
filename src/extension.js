@@ -4,7 +4,7 @@ const vscode = require('vscode');
 const path = require('node:path');
 const { parseLfsPointer, findLfsObject, downloadLfsObject } = require('./git-lfs');
 const { renderPreview, imageMimeType } = require('./preview');
-const { comparisonSources, registerComparisonInput } = require('./comparison');
+const { comparisonSources, registerComparisonInput, registerExplorerComparison } = require('./comparison');
 
 const viewType = 'gitImageDiff.preview';
 const t = vscode.l10n.t;
@@ -106,15 +106,17 @@ class ImagePreviewProvider {
     let sources;
     try {
       const comparison = comparisonSources(uri);
+      const positions = comparison.labels ? [t('Left'), t('Right')] : [t('Before'), t('After')];
       sources = comparison.sources.map((source, index) => {
         const details = resourceDetails(source);
         const filename = path.posix.basename(details.file.path);
         return {
           ...details,
+          label: comparison.labels?.[index] ?? details.label,
           uri: source,
           filename,
           mime: imageMimeType(filename),
-          position: comparison.sources.length === 2 ? (index === 0 ? t('Before') : t('After')) : undefined,
+          position: comparison.sources.length === 2 ? positions[index] : undefined,
           state: { message: t('Loading image…') }
         };
       });
@@ -271,6 +273,7 @@ function activate(context) {
     supportsMultipleEditorsPerDocument: true
   }));
   registerComparisonInput(context, viewType);
+  registerExplorerComparison(context, viewType);
 }
 
 module.exports = { activate };
