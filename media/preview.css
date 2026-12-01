@@ -17,6 +17,10 @@ body {
   height: 100%;
 }
 
+.comparison .pane {
+  grid-template-rows: auto minmax(0, 1fr) 46px;
+}
+
 .comparison {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -94,13 +98,8 @@ button:focus-visible {
 }
 
 .viewport.can-pan {
-  cursor: grab;
   user-select: none;
   touch-action: none;
-}
-
-.panning .viewport.can-pan {
-  cursor: grabbing;
 }
 
 .viewport .image {
@@ -112,7 +111,7 @@ button:focus-visible {
   max-width: none;
   max-height: none;
   transform-origin: top left;
-  pointer-events: none;
+  cursor: crosshair;
   background: repeating-conic-gradient(
     var(--vscode-editorWidget-background) 0% 25%,
     var(--vscode-editor-background) 0% 50%
@@ -121,6 +120,97 @@ button:focus-visible {
 
 .viewport.pixelated .image {
   image-rendering: pixelated;
+}
+
+.crosshair {
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.crosshair::before,
+.crosshair::after {
+  content: '';
+  position: absolute;
+  background: white;
+  box-shadow: 0 0 0 1px #171717;
+}
+
+.crosshair::before {
+  inset: 0 7px;
+}
+
+.crosshair::after {
+  inset: 7px 0;
+}
+
+.pane-status {
+  display: grid;
+  align-content: center;
+  gap: 3px 6px;
+  min-width: 0;
+  padding: 3px 8px;
+  border-top: 1px solid var(--vscode-panel-border);
+  color: var(--vscode-descriptionForeground);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pixel-position,
+.pixel-color > :last-child,
+.tolerance-status label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pixel-color {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.pixel-swatch {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border: 1px solid var(--vscode-panel-border);
+  background:
+    linear-gradient(var(--sample-color), var(--sample-color)),
+    repeating-conic-gradient(#aaa 0% 25%, #eee 0% 50%) 0 0 / 6px 6px;
+}
+
+.tolerance-status {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.tolerance-status input[type=number] {
+  box-sizing: border-box;
+  width: 4.5em;
+  height: 20px;
+  padding: 0 4px;
+  border: 1px solid var(--vscode-input-border, var(--vscode-panel-border));
+  background: var(--vscode-input-background);
+  color: var(--vscode-input-foreground);
+  font: inherit;
+  text-align: right;
+}
+
+.tolerance-status input[type=number]:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: -1px;
+}
+
+.tolerance-status input[type=range] {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  accent-color: var(--vscode-focusBorder);
 }
 
 .empty {

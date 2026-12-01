@@ -4,9 +4,9 @@ const fitMargin = 16;
 const maxScale = 32;
 
 class SynchronizedImageView {
-  constructor(vscode) {
-    this.vscode = vscode;
-    this.view = vscode.getState();
+  constructor(view, saveView) {
+    this.view = view;
+    this.saveView = saveView;
     this.panes = [];
     this.width = 0;
     this.height = 0;
@@ -17,9 +17,16 @@ class SynchronizedImageView {
   add(pane, image, width, height) {
     const viewport = pane.querySelector('.viewport');
     const zoom = pane.querySelector('.zoom');
+    const entry = {
+      viewport, image, zoom, width, height, actualSizeLabel: zoom.title,
+      crosshair: pane.querySelector('.crosshair'),
+      position: pane.querySelector('.pixel-position'),
+      value: pane.querySelector('.pixel-value'),
+      swatch: pane.querySelector('.pixel-swatch')
+    };
     this.width = Math.max(this.width, width);
     this.height = Math.max(this.height, height);
-    this.panes.push({ viewport, image, zoom, actualSizeLabel: zoom.title });
+    this.panes.push(entry);
 
     pane.querySelector('.dimensions').textContent = `${width} × ${height}`;
     image.style.width = `${width}px`;
@@ -27,16 +34,26 @@ class SynchronizedImageView {
     viewport.classList.add('can-pan');
     viewport.addEventListener('wheel', event => this.zoomAtPointer(event, viewport), { passive: false });
     viewport.addEventListener('pointerdown', event => this.startDrag(event, viewport));
-    viewport.addEventListener('pointermove', event => this.moveDrag(event));
+    viewport.addEventListener('pointerenter', event => this.trackPointer(event, entry));
+    viewport.addEventListener('pointermove', event => {
+      this.trackPointer(event, entry);
+      this.moveDrag(event);
+    });
+    viewport.addEventListener('pointerleave', () => {
+      if (this.pointer?.entry === entry) {
+        this.pointer = undefined;
+        this.updatePixels(this.currentView());
+      }
+    });
     for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
       viewport.addEventListener(type, event => this.endDrag(event));
     }
     zoom.addEventListener('click', () => this.setView(this.view ? null : this.centeredView(1)));
     this.resizeObserver.observe(viewport);
 
-    this.render();
     zoom.hidden = false;
     image.hidden = false;
+    this.render();
   }
 
   fitScale() {
@@ -63,12 +80,13 @@ class SynchronizedImageView {
 
   setView(view) {
     this.view = view;
-    this.vscode.setState(view);
+    this.saveView(view);
     this.render();
   }
 
   render() {
-    const { scale, centerX, centerY } = this.currentView();
+    const view = this.currentView();
+    const { scale, centerX, centerY } = view;
     const adjusted = Boolean(this.view);
     for (const { viewport, image, zoom, actualSizeLabel } of this.panes) {
       const x = viewport.clientWidth / 2 - centerX * scale;
@@ -81,6 +99,70 @@ class SynchronizedImageView {
         zoom.textContent = label;
         zoom.title = adjusted ? zoom.dataset.fit : actualSizeLabel;
       }
+    }
+    this.updatePixels(view);
+  }
+
+  trackPointer(event, entry) {
+    if (!entry.crosshair) return;
+    this.pointer = { entry, clientX: event.clientX, clientY: event.clientY };
+    this.updatePixels(this.currentView());
+  }
+
+  pixelAtPointer({ scale, centerX, centerY }) {
+    if (!this.pointer) return undefined;
+    const { entry, clientX, clientY } = this.pointer;
+    const { viewport, width, height } = entry;
+    const bounds = viewport.getBoundingClientRect();
+    const x = clientX - bounds.left;
+    const y = clientY - bounds.top;
+    if (x < 0 || y < 0 || x >= viewport.clientWidth || y >= viewport.clientHeight) return undefined;
+
+    const pixelX = Math.floor(centerX + (x - viewport.clientWidth / 2) / scale);
+    const pixelY = Math.floor(centerY + (y - viewport.clientHeight / 2) / scale);
+    if (pixelX < 0 || pixelY < 0 || pixelX >= width || pixelY >= height) return undefined;
+    return { x: pixelX, y: pixelY };
+  }
+
+  updatePixels(view) {
+    const pixel = this.pixelAtPointer(view);
+    for (const entry of this.panes) {
+      if (!entry.crosshair) continue;
+      const inside = pixel && pixel.x < entry.width && pixel.y < entry.height;
+      const showMarker = inside && entry !== this.pointer.entry && !entry.image.hidden;
+      entry.crosshair.hidden = !showMarker;
+      if (showMarker) {
+        entry.crosshair.style.left = `${entry.viewport.clientWidth / 2 + (pixel.x + 0.5 - view.centerX) * view.scale}px`;
+        entry.crosshair.style.top = `${entry.viewport.clientHeight / 2 + (pixel.y + 0.5 - view.centerY) * view.scale}px`;
+      }
+      if (!entry.position || (entry.pixelX === pixel?.x && entry.pixelY === pixel?.y)) continue;
+      entry.pixelX = pixel?.x;
+      entry.pixelY = pixel?.y;
+      const color = inside ? this.readPixel(entry.image, pixel) : undefined;
+      entry.position.textContent = pixel ? `X ${pixel.x} · Y ${pixel.y}` : 'X — · Y —';
+      entry.value.textContent = color ? color.join(', ') : '—';
+      entry.swatch.hidden = !color;
+      if (color) {
+        const [r, g, b, alpha] = color;
+        entry.swatch.style.setProperty('--sample-color', `rgba(${r}, ${g}, ${b}, ${alpha / 255})`);
+      }
+    }
+  }
+
+  readPixel(image, { x, y }) {
+    if (!this.sampler) {
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 1;
+      this.sampler = canvas.getContext('2d', { willReadFrequently: true });
+    }
+    try {
+      this.sampler.clearRect(0, 0, 1, 1);
+      this.sampler.drawImage(image, x, y, 1, 1, 0, 0, 1, 1);
+      return this.sampler.getImageData(0, 0, 1, 1).data;
+    } catch {
+      // Reset the canvas origin before sampling the other image.
+      if (this.sampler) this.sampler.canvas.width = 1;
+      return undefined;
     }
   }
 
@@ -109,7 +191,6 @@ class SynchronizedImageView {
     event.preventDefault();
     viewport.setPointerCapture(event.pointerId);
     this.drag = { pointerId: event.pointerId, x: event.clientX, y: event.clientY };
-    document.body.classList.add('panning');
   }
 
   moveDrag(event) {
@@ -133,6 +214,5 @@ class SynchronizedImageView {
   endDrag(event) {
     if (this.drag?.pointerId !== event.pointerId) return;
     this.drag = undefined;
-    document.body.classList.remove('panning');
   }
 }

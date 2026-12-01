@@ -1,7 +1,17 @@
 'use strict';
 
 const vscode = acquireVsCodeApi();
-const views = new SynchronizedImageView(vscode);
+const saved = vscode.getState();
+const slider = document.querySelector('#tolerance');
+const toleranceInput = document.querySelector('#tolerance-value');
+const state = {
+  view: saved?.scale ? saved : saved?.view,
+  tolerance: saved?.tolerance ?? Number(slider?.value ?? 18)
+};
+const views = new SynchronizedImageView(state.view, view => {
+  state.view = view;
+  vscode.setState(state);
+});
 for (const button of document.querySelectorAll('[data-download-index]')) {
   button.addEventListener('click', () => vscode.postMessage({
     type: 'download',
@@ -22,9 +32,8 @@ async function prepareImage(image) {
   }
 }
 
-function drawDifference(canvas, before, after, width, height) {
-  canvas.width = width;
-  canvas.height = height;
+function* drawDifference(canvas, before, after, tolerance) {
+  const { width, height } = canvas;
   const output = canvas.getContext('2d');
   const tile = document.createElement('canvas');
   tile.width = width;
@@ -33,7 +42,6 @@ function drawDifference(canvas, before, after, width, height) {
   const beforeSize = { width: before.naturalWidth, height: before.naturalHeight };
   const afterSize = { width: after.naturalWidth, height: after.naturalHeight };
 
-  let changed = 0;
   for (let y = 0; y < height; y += tile.height) {
     const rows = Math.min(tile.height, height - y);
     tileContext.clearRect(0, 0, width, rows);
@@ -43,10 +51,10 @@ function drawDifference(canvas, before, after, width, height) {
     tileContext.clearRect(0, 0, width, rows);
     tileContext.drawImage(after, 0, -y);
     const difference = tileContext.getImageData(0, 0, width, rows);
-    changed += highlightPixelDifferences(original.data, difference.data, width, y, beforeSize, afterSize);
+    colorPixelDifferences(original.data, difference.data, width, y, beforeSize, afterSize, tolerance);
     output.putImageData(difference, 0, y);
+    yield;
   }
-  return changed;
 }
 
 async function showDifference(pane, images) {
@@ -62,18 +70,74 @@ async function showDifference(pane, images) {
     return;
   }
 
-  try {
-    if (drawDifference(canvas, before, after, width, height) === 0) {
-      status.textContent = status.dataset.identical;
-      return;
+  canvas.width = width;
+  canvas.height = height;
+  let frame;
+  const redraw = () => {
+    cancelAnimationFrame(frame);
+    const tiles = drawDifference(canvas, before, after, state.tolerance);
+    const paint = () => {
+      const deadline = performance.now() + 8;
+      try {
+        do {
+          if (tiles.next().done) {
+            if (canvas.hidden) {
+              status.hidden = true;
+              views.add(pane, canvas, width, height);
+              slider.disabled = false;
+              toleranceInput.disabled = false;
+            }
+            return;
+          }
+        } while (performance.now() < deadline);
+        frame = requestAnimationFrame(paint);
+      } catch {
+        canvas.hidden = true;
+        slider.disabled = true;
+        toleranceInput.disabled = true;
+        status.hidden = false;
+        status.textContent = status.dataset.error;
+      }
+    };
+    frame = requestAnimationFrame(paint);
+  };
+  const setTolerance = value => {
+    slider.value = String(value);
+    if (value === state.tolerance) return;
+    state.tolerance = value;
+    vscode.setState(state);
+    redraw();
+  };
+  slider.addEventListener('input', () => {
+    toleranceInput.value = slider.value;
+    setTolerance(slider.valueAsNumber);
+  });
+  toleranceInput.addEventListener('input', () => {
+    if (toleranceInput.validity.valid && Number.isInteger(toleranceInput.valueAsNumber)) {
+      setTolerance(toleranceInput.valueAsNumber);
     }
-    status.hidden = true;
-    views.add(pane, canvas, width, height);
-  } catch {
-    status.textContent = status.dataset.error;
-  }
+  });
+  toleranceInput.addEventListener('blur', () => {
+    const value = toleranceInput.valueAsNumber;
+    if (Number.isFinite(value)) {
+      setTolerance(Math.max(Number(slider.min), Math.min(Number(slider.max), Math.round(value))));
+    }
+    toleranceInput.value = slider.value;
+  });
+  toleranceInput.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && !event.isComposing) {
+      event.preventDefault();
+      toleranceInput.blur();
+    }
+  });
+  redraw();
 }
 
 const images = Array.from(document.querySelectorAll('img.image'), prepareImage);
 const difference = document.getElementById('difference');
-if (difference) void showDifference(difference, images);
+if (difference) {
+  slider.value = String(state.tolerance);
+  state.tolerance = slider.valueAsNumber;
+  toleranceInput.value = slider.value;
+  void showDifference(difference, images);
+}

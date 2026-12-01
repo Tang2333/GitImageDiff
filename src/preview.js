@@ -32,12 +32,23 @@ function zoomButton() {
     data-fit="${escapeHtml(t('Fit to view'))}" title="${escapeHtml(t('Show actual size'))}">100%</button>`;
 }
 
+function renderPixelStatus() {
+  return `<footer class="pane-status pixel-status" aria-label="${escapeHtml(t('Pixel position and color'))}">
+    <span class="pixel-position">X — · Y —</span>
+    <span class="pixel-color">
+      <span class="pixel-swatch" aria-hidden="true" hidden></span>
+      <span>RGBA <span class="pixel-value">—</span></span>
+    </span>
+  </footer>`;
+}
+
 function renderImage({ position, label, ref, filename, mime, state }, index) {
   const isImage = state.bytes && mime;
   const heading = position && ref !== '~' ? t('{0} ({1})', position, label) : position ?? label;
   const content = isImage
     ? `<div class="viewport">
         <img class="image" src="data:${mime};base64,${state.bytes.toString('base64')}" alt="${escapeHtml(filename)}" draggable="false" hidden>
+        ${position ? '<span class="crosshair" aria-hidden="true" hidden></span>' : ''}
         <p class="empty decode-error" role="status" hidden>${escapeHtml(t('VS Code could not decode this image.'))}</p>
       </div>`
     : `<div class="empty">
@@ -50,10 +61,12 @@ function renderImage({ position, label, ref, filename, mime, state }, index) {
       ${isImage ? `<span class="dimensions"></span>${zoomButton()}` : ''}
     </header>
     ${content}
+    ${position ? renderPixelStatus() : ''}
   </section>`;
 }
 
 function renderDifference() {
+  const toleranceRange = 'min="0" max="255" step="1" value="18" disabled';
   return `<section class="pane" id="difference">
     <header>
       <span class="version">${escapeHtml(t('Difference'))}</span>
@@ -62,13 +75,19 @@ function renderDifference() {
     </header>
     <div class="viewport">
       <canvas id="diff-image" class="image" aria-label="${escapeHtml(t('Pixel difference image'))}" hidden></canvas>
+      <span class="crosshair" aria-hidden="true" hidden></span>
       <p class="empty" id="diff-status" role="status"
-         data-identical="${escapeHtml(t('No pixel differences.'))}"
          data-too-large="${escapeHtml(t('The images are too large to generate a difference image.'))}"
          data-error="${escapeHtml(t('Could not generate the difference image.'))}">
         ${escapeHtml(t('The difference appears when both images are available.'))}
       </p>
     </div>
+    <footer class="pane-status tolerance-status">
+      <label for="tolerance">${escapeHtml(t('Tolerance'))}</label>
+      <input type="number" id="tolerance-value" inputmode="numeric"
+        aria-label="${escapeHtml(t('Tolerance value'))}" ${toleranceRange}>
+      <input type="range" id="tolerance" ${toleranceRange}>
+    </footer>
   </section>`;
 }
 
