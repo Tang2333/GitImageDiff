@@ -8,6 +8,7 @@ const { comparisonSources, registerComparisonInput } = require('./comparison');
 
 const viewType = 'gitImageDiff.preview';
 const t = vscode.l10n.t;
+const pngSignature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
 
 function resourceDetails(uri) {
   if (uri.scheme === 'git') {
@@ -61,6 +62,27 @@ class ImagePreviewProvider {
     };
   }
 
+  async saveComparison(source, data) {
+    if (!(data instanceof ArrayBuffer)) throw new Error('Invalid PNG data');
+    const png = Buffer.from(data);
+    if (!png.subarray(0, pngSignature.length).equals(pngSignature)) throw new Error('Invalid PNG signature');
+
+    const filename = `${path.parse(source.filename).name}-diff.png`;
+    const folder = vscode.workspace.getWorkspaceFolder(source.file);
+    const defaultUri = folder
+      ? vscode.Uri.joinPath(folder.uri, filename)
+      : source.file.with({ path: path.posix.join(path.posix.dirname(source.file.path), filename), query: '', fragment: '' });
+    const destination = await vscode.window.showSaveDialog({
+      title: t('Save comparison image'),
+      defaultUri,
+      filters: { PNG: ['png'] }
+    });
+    if (!destination) return;
+
+    await vscode.workspace.fs.writeFile(destination, png);
+    vscode.window.setStatusBarMessage(t('Comparison image saved.'), 4000);
+  }
+
   resolveCustomEditor({ uri }, panel) {
     const { webview } = panel;
     webview.options = { enableScripts: true, localResourceRoots: [this.media] };
@@ -97,12 +119,30 @@ class ImagePreviewProvider {
 
     const git = vscode.extensions.getExtension('vscode.git')?.exports?.getAPI(1);
     const watchers = sources.map(source => this.watchSnapshot(source, git, render));
-    const messages = webview.onDidReceiveMessage(message => {
+    let exporting = false;
+    let disposed = false;
+    const messages = webview.onDidReceiveMessage(async message => {
       if (message?.type === 'download' && Number.isInteger(message.index)) {
         watchers[message.index]?.download();
       }
+      if (sources.length !== 2) return;
+      if (message?.type === 'comparisonCaptureFailed') {
+        void vscode.window.showErrorMessage(t('Could not capture the comparison image.'));
+      }
+      if (message?.type === 'saveComparison' && !exporting) {
+        exporting = true;
+        try {
+          await this.saveComparison(sources[1], message.png);
+        } catch {
+          void vscode.window.showErrorMessage(t('Could not save the comparison image.'));
+        } finally {
+          exporting = false;
+          if (!disposed) void webview.postMessage({ type: 'comparisonExportFinished' });
+        }
+      }
     });
     panel.onDidDispose(() => {
+      disposed = true;
       messages.dispose();
       watchers.forEach(watcher => watcher.dispose());
     });

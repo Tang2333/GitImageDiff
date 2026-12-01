@@ -83,10 +83,17 @@ function renderDifference() {
       </p>
     </div>
     <footer class="pane-status tolerance-status">
-      <label for="tolerance">${escapeHtml(t('Tolerance'))}</label>
-      <input type="number" id="tolerance-value" inputmode="numeric"
-        aria-label="${escapeHtml(t('Tolerance value'))}" ${toleranceRange}>
-      <input type="range" id="tolerance" ${toleranceRange}>
+      <div class="tolerance-controls">
+        <div class="tolerance-value-row">
+          <label for="tolerance">${escapeHtml(t('Tolerance'))}</label>
+          <input type="number" id="tolerance-value" inputmode="numeric"
+            aria-label="${escapeHtml(t('Tolerance value'))}" ${toleranceRange}>
+        </div>
+        <input type="range" id="tolerance" ${toleranceRange}>
+      </div>
+      <button type="button" id="save-comparison" disabled
+        aria-label="${escapeHtml(t('Save comparison image'))}"
+        title="${escapeHtml(t('Save comparison image'))}">${escapeHtml(t('Save'))}</button>
     </footer>
   </section>`;
 }
@@ -102,6 +109,7 @@ function renderPreview(webview, media, sources) {
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <link rel="stylesheet" href="${asset('preview.css')}">
   ${compare ? `<script defer src="${asset('pixel-diff.js')}"></script>` : ''}
+  ${compare ? `<script defer src="${asset('comparison-export.js')}"></script>` : ''}
   <script defer src="${asset('image-view.js')}"></script>
   <script defer src="${asset('preview.js')}"></script>
 </head>

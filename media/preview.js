@@ -63,6 +63,7 @@ async function showDifference(pane, images) {
 
   const canvas = pane.querySelector('#diff-image');
   const status = pane.querySelector('#diff-status');
+  const save = pane.querySelector('#save-comparison');
   const width = Math.max(before.naturalWidth, after.naturalWidth);
   const height = Math.max(before.naturalHeight, after.naturalHeight);
   if (width > 32_767 || height > 32_767 || width * height > 64 * 1024 * 1024) {
@@ -72,8 +73,15 @@ async function showDifference(pane, images) {
 
   canvas.width = width;
   canvas.height = height;
+  let ready = false;
+  let saving = false;
+  const updateSaveButton = () => {
+    save.disabled = !ready || saving;
+  };
   let frame;
   const redraw = () => {
+    ready = false;
+    updateSaveButton();
     cancelAnimationFrame(frame);
     const tiles = drawDifference(canvas, before, after, state.tolerance);
     const paint = () => {
@@ -87,6 +95,8 @@ async function showDifference(pane, images) {
               slider.disabled = false;
               toleranceInput.disabled = false;
             }
+            ready = true;
+            updateSaveButton();
             return;
           }
         } while (performance.now() < deadline);
@@ -129,6 +139,24 @@ async function showDifference(pane, images) {
       event.preventDefault();
       toleranceInput.blur();
     }
+  });
+  save.addEventListener('click', async () => {
+    if (!ready || saving) return;
+    const capture = captureComparisonPng(pane.closest('.comparison'));
+    saving = true;
+    updateSaveButton();
+    try {
+      vscode.postMessage({ type: 'saveComparison', png: await capture });
+    } catch {
+      saving = false;
+      updateSaveButton();
+      vscode.postMessage({ type: 'comparisonCaptureFailed' });
+    }
+  });
+  window.addEventListener('message', ({ data }) => {
+    if (data?.type !== 'comparisonExportFinished') return;
+    saving = false;
+    updateSaveButton();
   });
   redraw();
 }

@@ -188,9 +188,24 @@ button:focus-visible {
   align-items: center;
 }
 
+.tolerance-controls {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.tolerance-value-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
 .tolerance-status input[type=number] {
   box-sizing: border-box;
-  width: 4.5em;
+  flex: none;
+  width: min(4.5em, calc(100% - 4px));
+  min-width: 0;
   height: 20px;
   padding: 0 4px;
   border: 1px solid var(--vscode-input-border, var(--vscode-panel-border));
@@ -206,11 +221,42 @@ button:focus-visible {
 }
 
 .tolerance-status input[type=range] {
-  grid-column: 1 / -1;
   width: 100%;
   min-width: 0;
   margin: 0;
   accent-color: var(--vscode-focusBorder);
+}
+
+.tolerance-status #save-comparison {
+  box-sizing: border-box;
+  height: 24px;
+  padding: 0 6px;
+}
+
+.tolerance-status #save-comparison:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+@container (max-width: 150px) {
+  .tolerance-status {
+    padding-inline: 4px;
+    column-gap: 4px;
+  }
+
+  .tolerance-status input[type=number] {
+    width: min(3em, calc(100% - 4px));
+    padding-inline: 2px;
+    appearance: textfield;
+  }
+
+  .tolerance-status input[type=number]::-webkit-inner-spin-button {
+    appearance: none;
+  }
+
+  .tolerance-status #save-comparison {
+    padding-inline: 4px;
+  }
 }
 
 .empty {
