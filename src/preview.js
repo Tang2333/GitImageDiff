@@ -37,7 +37,7 @@ function renderImage({ position, label, ref, filename, mime, state }, index) {
   const heading = position && ref !== '~' ? t('{0} ({1})', position, label) : position ?? label;
   const content = isImage
     ? `<div class="viewport">
-        <img class="image" src="data:${mime};base64,${state.bytes.toString('base64')}" alt="${escapeHtml(filename)}">
+        <img class="image" src="data:${mime};base64,${state.bytes.toString('base64')}" alt="${escapeHtml(filename)}" draggable="false" hidden>
         <p class="empty decode-error" role="status" hidden>${escapeHtml(t('VS Code could not decode this image.'))}</p>
       </div>`
     : `<div class="empty">
@@ -83,6 +83,7 @@ function renderPreview(webview, media, sources) {
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <link rel="stylesheet" href="${asset('preview.css')}">
   ${compare ? `<script defer src="${asset('pixel-diff.js')}"></script>` : ''}
+  <script defer src="${asset('image-view.js')}"></script>
   <script defer src="${asset('preview.js')}"></script>
 </head>
 <body>

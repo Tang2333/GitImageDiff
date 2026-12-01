@@ -1,37 +1,19 @@
 'use strict';
 
-const downloadButtons = document.querySelectorAll('[data-download-index]');
-if (downloadButtons.length) {
-  const vscode = acquireVsCodeApi();
-  for (const button of downloadButtons) {
-    button.addEventListener('click', () => vscode.postMessage({
-      type: 'download',
-      index: Number(button.dataset.downloadIndex)
-    }));
-  }
-}
-
-function enableZoom(pane, width, height) {
-  const viewport = pane.querySelector('.viewport');
-  const zoom = pane.querySelector('.zoom');
-  const dimensions = pane.querySelector('.dimensions');
-  const actualSizeLabel = zoom.title;
-  dimensions.textContent = `${width} × ${height}`;
-  zoom.hidden = false;
-
-  zoom.addEventListener('click', () => {
-    const actualSize = viewport.classList.toggle('actual-size');
-    zoom.setAttribute('aria-pressed', String(actualSize));
-    zoom.textContent = actualSize ? zoom.dataset.fit : '100%';
-    zoom.title = actualSize ? zoom.dataset.fit : actualSizeLabel;
-  });
+const vscode = acquireVsCodeApi();
+const views = new SynchronizedImageView(vscode);
+for (const button of document.querySelectorAll('[data-download-index]')) {
+  button.addEventListener('click', () => vscode.postMessage({
+    type: 'download',
+    index: Number(button.dataset.downloadIndex)
+  }));
 }
 
 async function prepareImage(image) {
   const pane = image.closest('.pane');
   try {
     await image.decode();
-    enableZoom(pane, image.naturalWidth, image.naturalHeight);
+    views.add(pane, image, image.naturalWidth, image.naturalHeight);
     return image;
   } catch {
     image.hidden = true;
@@ -85,9 +67,8 @@ async function showDifference(pane, images) {
       status.textContent = status.dataset.identical;
       return;
     }
-    canvas.hidden = false;
     status.hidden = true;
-    enableZoom(pane, width, height);
+    views.add(pane, canvas, width, height);
   } catch {
     status.textContent = status.dataset.error;
   }
