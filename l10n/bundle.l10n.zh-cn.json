@@ -1,0 +1,21 @@
+{
+  "Index": "暂存区",
+  "Before working tree changes": "工作区修改前",
+  "Working tree": "工作区",
+  "Image": "图片",
+  "Image version": "图片版本",
+  "This version has no file.": "这个版本没有该文件。",
+  "This version is empty.": "这个版本的文件为空。",
+  "Loading image…": "正在加载图片…",
+  "Could not read this image version.": "无法读取这个版本的图片。",
+  "This file type cannot be previewed as an image.": "此文件类型无法作为图片预览。",
+  "VS Code could not decode this image.": "VS Code 无法解码这张图片。",
+  "Show actual size": "按原始尺寸显示",
+  "Fit to view": "适应窗口",
+  "Trust this workspace to load the Git LFS image.": "信任此工作区后即可加载 Git LFS 图片。",
+  "Could not locate the Git repository for this LFS image.": "找不到这张 Git LFS 图片所属的 Git 仓库。",
+  "This Git LFS image is missing from the local cache.": "本地缓存缺少这张 Git LFS 图片。",
+  "Download Git LFS image": "下载 Git LFS 图片",
+  "Downloading Git LFS image…": "正在下载 Git LFS 图片…",
+  "Could not download this Git LFS image. Check Git LFS and the remote connection.": "无法下载这张图片。请检查 Git LFS 和远程仓库连接。"
+}

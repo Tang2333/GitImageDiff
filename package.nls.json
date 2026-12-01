@@ -1,0 +1,4 @@
+{
+  "extension.description": "Compare images from VS Code Source Control side by side, including Git LFS images.",
+  "extension.workspaceTrust": "Trust the workspace to resolve Git LFS objects."
+}

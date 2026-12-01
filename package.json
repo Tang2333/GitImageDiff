@@ -1,0 +1,45 @@
+{
+  "name": "git-image-diff",
+  "displayName": "Git Image Diff",
+  "description": "%extension.description%",
+  "publisher": "tangmingwu",
+  "version": "0.1.0",
+  "engines": {
+    "vscode": "^1.148.0"
+  },
+  "categories": ["SCM Providers", "Visualization"],
+  "main": "./src/extension.js",
+  "extensionKind": ["workspace"],
+  "extensionDependencies": ["vscode.git"],
+  "l10n": "./l10n",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "%extension.workspaceTrust%"
+    },
+    "virtualWorkspaces": false
+  },
+  "contributes": {
+    "customEditors": [
+      {
+        "viewType": "gitImageDiff.preview",
+        "displayName": "Git Image Diff",
+        "selector": [
+          { "filenamePattern": "*.{png,apng,jpg,jpeg,jpe,gif,webp,bmp,ico,avif,svg}" }
+        ],
+        "priority": {
+          "textEditor": "option",
+          "diffEditor": "default"
+        }
+      }
+    ],
+    "configurationDefaults": {
+      "workbench.editorAssociations": {
+        "git:/**/*.{png,apng,jpg,jpeg,jpe,gif,webp,bmp,ico,avif,svg}": "gitImageDiff.preview"
+      }
+    }
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  }
+}
