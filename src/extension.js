@@ -9,6 +9,7 @@ const { comparisonSources, registerComparisonInput } = require('./comparison');
 const viewType = 'gitImageDiff.preview';
 const t = vscode.l10n.t;
 const pngSignature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+const lastSaveDirectoryKey = 'lastComparisonSaveDirectory';
 
 function resourceDetails(uri) {
   if (uri.scheme === 'git') {
@@ -26,6 +27,7 @@ function resourceDetails(uri) {
 class ImagePreviewProvider {
   constructor(context) {
     this.media = vscode.Uri.joinPath(context.extensionUri, 'media');
+    this.globalState = context.globalState;
   }
 
   openCustomDocument(uri) {
@@ -68,18 +70,32 @@ class ImagePreviewProvider {
     if (!png.subarray(0, pngSignature.length).equals(pngSignature)) throw new Error('Invalid PNG signature');
 
     const filename = `${path.parse(source.filename).name}-diff.png`;
-    const folder = vscode.workspace.getWorkspaceFolder(source.file);
-    const defaultUri = folder
-      ? vscode.Uri.joinPath(folder.uri, filename)
-      : source.file.with({ path: path.posix.join(path.posix.dirname(source.file.path), filename), query: '', fragment: '' });
+    let directory = vscode.workspace.getWorkspaceFolder(source.file)?.uri ??
+      source.file.with({ path: path.posix.dirname(source.file.path), query: '', fragment: '' });
+    const cachedDirectory = this.globalState.get(lastSaveDirectoryKey);
+    if (cachedDirectory) {
+      try {
+        const uri = vscode.Uri.parse(cachedDirectory, true);
+        const { type } = await vscode.workspace.fs.stat(uri);
+        if (type & vscode.FileType.Directory) directory = uri;
+      } catch {
+        // The cached directory may have been deleted or become inaccessible.
+      }
+    }
     const destination = await vscode.window.showSaveDialog({
       title: t('Save comparison image'),
-      defaultUri,
+      defaultUri: vscode.Uri.joinPath(directory, filename),
       filters: { PNG: ['png'] }
     });
     if (!destination) return;
 
     await vscode.workspace.fs.writeFile(destination, png);
+    const savedDirectory = destination.with({ path: path.posix.dirname(destination.path), query: '', fragment: '' });
+    try {
+      await this.globalState.update(lastSaveDirectoryKey, savedDirectory.toString());
+    } catch {
+      // The PNG is already saved even if VS Code cannot persist the directory.
+    }
     vscode.window.setStatusBarMessage(t('Comparison image saved.'), 4000);
   }
 
@@ -128,6 +144,12 @@ class ImagePreviewProvider {
       if (sources.length !== 2) return;
       if (message?.type === 'comparisonCaptureFailed') {
         void vscode.window.showErrorMessage(t('Could not capture the comparison image.'));
+      }
+      if (message?.type === 'comparisonCopyFailed') {
+        void vscode.window.showErrorMessage(t('Could not copy the comparison image.'));
+      }
+      if (message?.type === 'comparisonCopied') {
+        vscode.window.setStatusBarMessage(t('Comparison image copied.'), 4000);
       }
       if (message?.type === 'saveComparison' && !exporting) {
         exporting = true;

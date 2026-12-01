@@ -54,8 +54,7 @@ async function captureComparisonPng(comparison) {
   output.width = Math.max(1, Math.round(width * scale));
   output.height = Math.max(1, Math.round(height * scale));
   output.getContext('2d').drawImage(image, 0, 0, output.width, output.height);
-  const blob = await new Promise((resolve, reject) => {
+  return new Promise((resolve, reject) => {
     output.toBlob(result => result ? resolve(result) : reject(new Error('Could not encode PNG')), 'image/png');
   });
-  return blob.arrayBuffer();
 }

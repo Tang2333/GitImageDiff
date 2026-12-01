@@ -63,7 +63,7 @@ async function showDifference(pane, images) {
 
   const canvas = pane.querySelector('#diff-image');
   const status = pane.querySelector('#diff-status');
-  const save = pane.querySelector('#save-comparison');
+  const comparison = pane.closest('.comparison');
   const width = Math.max(before.naturalWidth, after.naturalWidth);
   const height = Math.max(before.naturalHeight, after.naturalHeight);
   if (width > 32_767 || height > 32_767 || width * height > 64 * 1024 * 1024) {
@@ -74,14 +74,11 @@ async function showDifference(pane, images) {
   canvas.width = width;
   canvas.height = height;
   let ready = false;
-  let saving = false;
-  const updateSaveButton = () => {
-    save.disabled = !ready || saving;
-  };
+  let exporting = false;
+  const canExport = () => ready && !exporting;
   let frame;
   const redraw = () => {
     ready = false;
-    updateSaveButton();
     cancelAnimationFrame(frame);
     const tiles = drawDifference(canvas, before, after, state.tolerance);
     const paint = () => {
@@ -96,7 +93,6 @@ async function showDifference(pane, images) {
               toleranceInput.disabled = false;
             }
             ready = true;
-            updateSaveButton();
             return;
           }
         } while (performance.now() < deadline);
@@ -140,32 +136,35 @@ async function showDifference(pane, images) {
       toleranceInput.blur();
     }
   });
-  const saveComparison = async () => {
-    if (!ready || saving) return;
-    views.flushPointer();
-    const capture = captureComparisonPng(pane.closest('.comparison'));
-    saving = true;
-    updateSaveButton();
-    try {
-      vscode.postMessage({ type: 'saveComparison', png: await capture });
-    } catch {
-      saving = false;
-      updateSaveButton();
-      vscode.postMessage({ type: 'comparisonCaptureFailed' });
+  async function exportComparison(action) {
+    if (!canExport()) {
+      closeMenu(true);
+      return;
     }
-  };
-  save.addEventListener('click', saveComparison);
-  document.addEventListener('keydown', event => {
-    if (!event.metaKey || event.altKey || event.ctrlKey || event.shiftKey || event.isComposing ||
-        event.key.toLowerCase() !== 's') return;
-    event.preventDefault();
-    event.stopPropagation();
-    if (!event.repeat) void saveComparison();
-  }, true);
+
+    views.flushPointer();
+    const capture = captureComparisonPng(comparison);
+    closeMenu(true);
+    exporting = true;
+    try {
+      if (action === 'copy') {
+        // Request clipboard access during the user gesture, even if encoding is pending.
+        void capture.catch(() => {});
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': capture })]);
+        vscode.postMessage({ type: 'comparisonCopied' });
+        exporting = false;
+      } else {
+        vscode.postMessage({ type: 'saveComparison', png: await (await capture).arrayBuffer() });
+      }
+    } catch {
+      exporting = false;
+      vscode.postMessage({ type: action === 'copy' ? 'comparisonCopyFailed' : 'comparisonCaptureFailed' });
+    }
+  }
+  const closeMenu = installComparisonMenu(comparison, views, canExport, exportComparison);
   window.addEventListener('message', ({ data }) => {
     if (data?.type !== 'comparisonExportFinished') return;
-    saving = false;
-    updateSaveButton();
+    exporting = false;
   });
   redraw();
 }

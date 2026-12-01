@@ -91,12 +91,19 @@ function renderDifference() {
         </div>
         <input type="range" id="tolerance" ${toleranceRange}>
       </div>
-      <button type="button" id="save-comparison" disabled
-        aria-label="${escapeHtml(t('Save comparison image'))}"
-        aria-keyshortcuts="Meta+S"
-        title="${escapeHtml(t('Save comparison image'))} (Command+S)">${escapeHtml(t('Save'))}</button>
     </footer>
   </section>`;
+}
+
+function renderComparisonMenu() {
+  return `<div class="comparison-menu" role="menu" aria-label="${escapeHtml(t('Comparison actions'))}" hidden>
+    <button type="button" role="menuitem" data-action="save" aria-keyshortcuts="Meta+S">
+      <span>${escapeHtml(t('Save'))}</span><kbd aria-hidden="true">⌘S</kbd>
+    </button>
+    <button type="button" role="menuitem" data-action="copy" aria-keyshortcuts="Meta+C">
+      <span>${escapeHtml(t('Copy'))}</span><kbd aria-hidden="true">⌘C</kbd>
+    </button>
+  </div>`;
 }
 
 function renderPreview(webview, media, sources) {
@@ -111,6 +118,7 @@ function renderPreview(webview, media, sources) {
   <link rel="stylesheet" href="${asset('preview.css')}">
   ${compare ? `<script defer src="${asset('pixel-diff.js')}"></script>` : ''}
   ${compare ? `<script defer src="${asset('comparison-export.js')}"></script>` : ''}
+  ${compare ? `<script defer src="${asset('comparison-menu.js')}"></script>` : ''}
   <script defer src="${asset('image-view.js')}"></script>
   <script defer src="${asset('preview.js')}"></script>
 </head>
@@ -119,6 +127,7 @@ function renderPreview(webview, media, sources) {
     ${sources.map(renderImage).join('')}
     ${compare ? renderDifference() : ''}
   </main>
+  ${compare ? renderComparisonMenu() : ''}
 </body>
 </html>`;
 }

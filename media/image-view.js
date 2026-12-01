@@ -41,7 +41,7 @@ class SynchronizedImageView {
       this.moveDrag(event);
     });
     viewport.addEventListener('pointerleave', () => {
-      if (this.pointer?.entry === entry) {
+      if (!this.pointerPaused && this.pointer?.entry === entry) {
         this.pointer = undefined;
         this.flushPointer();
       }
@@ -105,7 +105,7 @@ class SynchronizedImageView {
   }
 
   trackPointer(event, entry) {
-    if (!entry.crosshair) return;
+    if (!entry.crosshair || this.pointerPaused) return;
     this.pointer = { entry, clientX: event.clientX, clientY: event.clientY };
     if (this.pointerFrame === undefined) {
       this.pointerFrame = requestAnimationFrame(() => {
@@ -113,6 +113,20 @@ class SynchronizedImageView {
         this.updatePixels(this.currentView());
       });
     }
+  }
+
+  pausePointer(event) {
+    const entry = this.panes.find(({ viewport }) => viewport.contains(event.target));
+    if (entry && event.button === 2) this.trackPointer(event, entry);
+    this.pointerPaused = true;
+    this.flushPointer();
+  }
+
+  resumePointer() {
+    if (!this.pointerPaused) return;
+    this.pointerPaused = false;
+    this.pointer = undefined;
+    this.flushPointer();
   }
 
   flushPointer(view = this.currentView()) {
