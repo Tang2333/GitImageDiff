@@ -1,8 +1,8 @@
 'use strict';
 
-function installComparisonMenu(comparison, views, canExport, onAction) {
+function installComparisonMenu(comparison, views, canExport, onAction, onMode) {
   const menu = document.querySelector('.comparison-menu');
-  const items = [...menu.querySelectorAll('[role="menuitem"]')];
+  const items = [...menu.querySelectorAll('button')];
   let focusTarget;
   let contextEvent;
 
@@ -18,16 +18,20 @@ function installComparisonMenu(comparison, views, canExport, onAction) {
   comparison.addEventListener('contextmenu', event => {
     event.preventDefault();
     event.stopPropagation();
-    if (!canExport()) return;
 
     close(false);
     focusTarget = event.target.closest('.viewport') ?? document.activeElement;
     contextEvent = event;
     views.pausePointer(event);
     menu.hidden = false;
+    const canSave = canExport();
+    for (const item of items) {
+      if (item.dataset.mode) item.setAttribute('aria-checked', String(item.dataset.mode === comparison.dataset.mode));
+      else item.disabled = !canSave;
+    }
     menu.style.left = `${Math.max(0, Math.min(event.clientX, window.innerWidth - menu.offsetWidth))}px`;
     menu.style.top = `${Math.max(0, Math.min(event.clientY, window.innerHeight - menu.offsetHeight))}px`;
-    items[0].focus({ preventScroll: true });
+    menu.querySelector('[aria-checked="true"]').focus({ preventScroll: true });
   });
 
   menu.addEventListener('pointerenter', () => {
@@ -39,7 +43,17 @@ function installComparisonMenu(comparison, views, canExport, onAction) {
 
   for (const item of items) {
     item.addEventListener('pointerenter', () => item.focus({ preventScroll: true }));
-    item.addEventListener('click', () => void onAction(item.dataset.action));
+    item.addEventListener('click', () => {
+      if (item.dataset.mode) {
+        close(true);
+        onMode(item.dataset.mode);
+        if (!comparison.contains(document.activeElement) || !document.activeElement.getClientRects().length) {
+          comparison.querySelector('.viewport').focus({ preventScroll: true });
+        }
+      } else {
+        void onAction(item.dataset.action);
+      }
+    });
   }
   menu.addEventListener('keydown', event => {
     if (event.key === 'Tab') {
@@ -54,8 +68,9 @@ function installComparisonMenu(comparison, views, canExport, onAction) {
       event.preventDefault();
       event.stopPropagation();
       const step = event.key === 'ArrowDown' ? 1 : -1;
-      const index = items.indexOf(document.activeElement);
-      items[(index + step + items.length) % items.length].focus({ preventScroll: true });
+      const enabled = items.filter(item => !item.disabled);
+      const index = enabled.indexOf(document.activeElement);
+      enabled[(index + step + enabled.length) % enabled.length].focus({ preventScroll: true });
     }
   });
   document.addEventListener('pointerdown', event => {

@@ -140,7 +140,8 @@ class SynchronizedImageView {
   pointAtPointer({ scale, centerX, centerY }) {
     if (!this.pointer) return undefined;
     const { entry, clientX, clientY } = this.pointer;
-    const { viewport, width, height } = entry;
+    const { viewport } = entry;
+    const { width, height } = this.layered ? this : entry;
     const bounds = viewport.getBoundingClientRect();
     const x = clientX - bounds.left;
     const y = clientY - bounds.top;
@@ -156,7 +157,7 @@ class SynchronizedImageView {
     const point = this.pointAtPointer(view);
     for (const entry of this.panes) {
       if (!entry.crosshair) continue;
-      const inside = point && point.x < entry.width && point.y < entry.height;
+      const inside = point && (this.layered || (point.x < entry.width && point.y < entry.height));
       const showMarker = inside && !entry.image.hidden;
       entry.crosshair.hidden = !showMarker;
       entry.viewport.classList.toggle('cursor-tracked', Boolean(showMarker && entry === this.pointer.entry));
@@ -183,6 +184,7 @@ class SynchronizedImageView {
         entry.swatch.style.setProperty('--sample-color', `rgba(${r}, ${g}, ${b}, ${alpha / 255})`);
       }
     }
+    this.updateMagnifiers?.(point, view);
   }
 
   readPixel(image, { x, y }) {

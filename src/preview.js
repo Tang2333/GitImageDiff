@@ -4,6 +4,13 @@ const path = require('node:path');
 const vscode = require('vscode');
 
 const t = vscode.l10n.t;
+const comparisonModes = new Map([
+  ['columns', 'Three columns'],
+  ['split', 'Swipe split'],
+  ['overlay', 'Opacity overlay'],
+  ['blink', 'Blink comparison'],
+  ['magnifier', 'Linked magnifiers']
+]);
 const mimeTypes = new Map(Object.entries({
   '.png': 'image/png',
   '.apng': 'image/apng',
@@ -97,6 +104,11 @@ function renderDifference() {
 
 function renderComparisonMenu() {
   return `<div class="comparison-menu" role="menu" aria-label="${escapeHtml(t('Comparison actions'))}" hidden>
+    <div role="group" aria-label="${escapeHtml(t('Display mode'))}">
+    ${Array.from(comparisonModes, ([id, label]) => `<button type="button" role="menuitemradio"
+      data-mode="${id}" aria-checked="false"><span>${escapeHtml(t(label))}</span></button>`).join('')}
+    </div>
+    <div class="menu-separator" role="separator"></div>
     <button type="button" role="menuitem" data-action="save" aria-keyshortcuts="Meta+S">
       <span>${escapeHtml(t('Save'))}</span><kbd aria-hidden="true">⌘S</kbd>
     </button>
@@ -106,9 +118,30 @@ function renderComparisonMenu() {
   </div>`;
 }
 
-function renderPreview(webview, media, sources) {
+function renderComparisonControls() {
+  return `<div class="split-guide" hidden>
+    <button class="split-handle" type="button" role="slider" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"
+      aria-label="${escapeHtml(t('Split position'))}" title="${escapeHtml(t('Drag to reveal each image'))}"><span aria-hidden="true">↔</span></button>
+  </div>
+  <footer class="comparison-controls" hidden>
+    <label class="opacity-controls" hidden>
+      <span>${escapeHtml(t('Upper image opacity'))}</span>
+      <input type="range" min="0" max="100" step="1" value="50">
+      <output>50%</output>
+    </label>
+    <button class="blink-toggle" type="button" data-pause="${escapeHtml(t('Pause blinking'))}"
+      data-play="${escapeHtml(t('Play blinking'))}" hidden>${escapeHtml(t('Pause blinking'))}</button>
+  </footer>`;
+}
+
+function isComparisonMode(mode) {
+  return comparisonModes.has(mode);
+}
+
+function renderPreview(webview, media, sources, mode) {
   const asset = name => escapeHtml(webview.asWebviewUri(vscode.Uri.joinPath(media, name)).toString());
   const compare = sources.length === 2;
+  const initialMode = isComparisonMode(mode) ? mode : 'columns';
   return `<!doctype html>
 <html lang="${escapeHtml(vscode.env.language)}">
 <head>
@@ -117,19 +150,20 @@ function renderPreview(webview, media, sources) {
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <link rel="stylesheet" href="${asset('preview.css')}">
   ${compare ? `<script defer src="${asset('pixel-diff.js')}"></script>` : ''}
+  ${compare ? `<script defer src="${asset('comparison-layout.js')}"></script>` : ''}
   ${compare ? `<script defer src="${asset('comparison-export.js')}"></script>` : ''}
   ${compare ? `<script defer src="${asset('comparison-menu.js')}"></script>` : ''}
   <script defer src="${asset('image-view.js')}"></script>
   <script defer src="${asset('preview.js')}"></script>
 </head>
 <body>
-  <main class="${compare ? 'comparison' : 'single'}">
+  <main ${compare ? `class="comparison" data-initial-mode="${initialMode}"` : 'class="single"'}>
     ${sources.map(renderImage).join('')}
-    ${compare ? renderDifference() : ''}
+    ${compare ? renderDifference() + renderComparisonControls() : ''}
   </main>
   ${compare ? renderComparisonMenu() : ''}
 </body>
 </html>`;
 }
 
-module.exports = { renderPreview, imageMimeType };
+module.exports = { renderPreview, imageMimeType, isComparisonMode };

@@ -3,13 +3,14 @@
 const vscode = require('vscode');
 const path = require('node:path');
 const { parseLfsPointer, findLfsObject, downloadLfsObject } = require('./git-lfs');
-const { renderPreview, imageMimeType } = require('./preview');
+const { renderPreview, imageMimeType, isComparisonMode } = require('./preview');
 const { comparisonSources, registerComparisonInput, registerExplorerComparison } = require('./comparison');
 
 const viewType = 'gitImageDiff.preview';
 const t = vscode.l10n.t;
 const pngSignature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
 const lastSaveDirectoryKey = 'lastComparisonSaveDirectory';
+const comparisonModeKey = 'comparisonDisplayMode';
 
 function resourceDetails(uri) {
   if (uri.scheme === 'git') {
@@ -28,6 +29,7 @@ class ImagePreviewProvider {
   constructor(context) {
     this.media = vscode.Uri.joinPath(context.extensionUri, 'media');
     this.globalState = context.globalState;
+    this.comparisonMode = this.globalState.get(comparisonModeKey);
   }
 
   openCustomDocument(uri) {
@@ -130,8 +132,9 @@ class ImagePreviewProvider {
       return;
     }
 
+    let mode = this.comparisonMode;
     const render = () => {
-      webview.html = renderPreview(webview, this.media, sources);
+      webview.html = renderPreview(webview, this.media, sources, mode);
     };
     render();
 
@@ -144,6 +147,11 @@ class ImagePreviewProvider {
         watchers[message.index]?.download();
       }
       if (sources.length !== 2) return;
+      if (message?.type === 'comparisonMode' && isComparisonMode(message.mode)) {
+        mode = this.comparisonMode = message.mode;
+        await this.globalState.update(comparisonModeKey, mode).then(undefined, () => {});
+        return;
+      }
       if (message?.type === 'comparisonCaptureFailed') {
         void vscode.window.showErrorMessage(t('Could not capture the comparison image.'));
       }

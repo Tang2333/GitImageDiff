@@ -39,6 +39,145 @@ body {
   border-left: 1px solid var(--vscode-panel-border);
 }
 
+.comparison.layered {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: auto minmax(0, 1fr) 46px auto;
+}
+
+.comparison.layered > .pane {
+  display: contents;
+}
+
+.comparison.layered > #difference {
+  display: none;
+}
+
+.layered .pane > header {
+  grid-row: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.layered .pane > .pane-status {
+  grid-row: 3;
+}
+
+.layered .pane:nth-child(2) > :is(header, .pane-status) {
+  border-left: 1px solid var(--vscode-panel-border);
+}
+
+.layered .pane > .viewport,
+.split-guide {
+  grid-area: 2 / 1 / 3 / -1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.layered .pane > .viewport {
+  cursor: crosshair;
+}
+
+.layered .pane > .viewport.cursor-tracked {
+  cursor: none;
+}
+
+.layered .pane:nth-child(2) > .viewport {
+  z-index: 1;
+}
+
+[data-mode="split"] .pane:nth-child(2) > .viewport {
+  background: var(--vscode-editor-background);
+  clip-path: inset(0 0 0 var(--split-position));
+}
+
+[data-mode="overlay"] .pane:nth-child(2) .image {
+  background: none;
+  opacity: var(--overlay-opacity);
+}
+
+[data-mode="overlay"] .pane:first-child .crosshair,
+[data-mode="blink"] .pane:first-child .crosshair,
+[data-mode="blink"][data-blink-side="before"] .pane:nth-child(2) .image,
+[data-mode="blink"][data-blink-side="after"] .pane:first-child .image {
+  visibility: hidden;
+}
+
+.split-guide {
+  position: relative;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.split-guide .split-handle {
+  position: absolute;
+  inset-block: 0;
+  left: clamp(1px, var(--split-position), calc(100% - 1px));
+  width: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(var(--vscode-focusBorder), var(--vscode-focusBorder)) center / 2px 100% no-repeat;
+  transform: translateX(-50%);
+  cursor: ew-resize;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.split-handle span {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 28px;
+  border: 1px solid var(--vscode-focusBorder);
+  border-radius: 4px;
+  background: var(--vscode-editorWidget-background);
+  color: var(--vscode-editor-foreground);
+}
+
+.comparison-controls {
+  grid-area: 4 / 1 / 5 / -1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 0;
+  padding: 4px 8px;
+  border-top: 1px solid var(--vscode-panel-border);
+}
+
+.opacity-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.opacity-controls input {
+  width: min(180px, 26vw);
+  min-width: 0;
+  accent-color: var(--vscode-focusBorder);
+}
+
+.opacity-controls output {
+  min-width: 4ch;
+  text-align: right;
+}
+
+.magnifier {
+  display: none;
+  position: absolute;
+  box-sizing: border-box;
+  border: 1px solid var(--vscode-focusBorder);
+  background: var(--vscode-editorWidget-background);
+  box-shadow: 0 2px 8px var(--vscode-widget-shadow);
+  pointer-events: none;
+}
+
+[data-mode="magnifier"] .magnifier {
+  display: block;
+}
+
 header {
   display: flex;
   align-items: center;
@@ -67,6 +206,17 @@ header {
   }
 
   .dimensions {
+    display: none;
+  }
+}
+
+@media (max-width: 400px) {
+  .layered .pane > header {
+    gap: 5px;
+    padding-inline: 6px;
+  }
+
+  .layered .pane > header .dimensions {
     display: none;
   }
 }
@@ -251,8 +401,11 @@ button:focus-visible {
 
 .comparison-menu {
   position: fixed;
-  z-index: 1;
+  z-index: 3;
+  box-sizing: border-box;
   min-width: 136px;
+  max-height: 100vh;
+  overflow-y: auto;
   padding: 4px;
   border: 1px solid var(--vscode-menu-border, var(--vscode-panel-border));
   border-radius: 4px;
@@ -282,6 +435,25 @@ button:focus-visible {
 
 .comparison-menu kbd {
   font: inherit;
+}
+
+.comparison-menu .menu-separator {
+  margin: 4px 0;
+  border-top: 1px solid var(--vscode-menu-separatorBackground, var(--vscode-panel-border));
+}
+
+.comparison-menu button[role="menuitemradio"]::after {
+  content: '✓';
+  visibility: hidden;
+}
+
+.comparison-menu button[aria-checked="true"]::after {
+  visibility: visible;
+}
+
+.comparison-menu button:disabled {
+  opacity: .5;
+  cursor: default;
 }
 
 .empty {

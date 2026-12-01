@@ -6,7 +6,9 @@ const slider = document.querySelector('#tolerance');
 const toleranceInput = document.querySelector('#tolerance-value');
 const state = {
   view: saved?.scale ? saved : saved?.view,
-  tolerance: saved?.tolerance ?? Number(slider?.value ?? 18)
+  tolerance: saved?.tolerance ?? Number(slider?.value ?? 18),
+  split: saved?.split ?? 50,
+  opacity: saved?.opacity ?? 50
 };
 const views = new SynchronizedImageView(state.view, view => {
   state.view = view;
@@ -57,25 +59,19 @@ function* drawDifference(canvas, before, after, tolerance) {
   }
 }
 
-async function showDifference(pane, images) {
-  const [before, after] = await Promise.all(images);
-  if (!before || !after) return;
-
+function installDifference(pane, before, after) {
   const canvas = pane.querySelector('#diff-image');
   const status = pane.querySelector('#diff-status');
-  const comparison = pane.closest('.comparison');
   const width = Math.max(before.naturalWidth, after.naturalWidth);
   const height = Math.max(before.naturalHeight, after.naturalHeight);
   if (width > 32_767 || height > 32_767 || width * height > 64 * 1024 * 1024) {
     status.textContent = status.dataset.tooLarge;
-    return;
+    return () => false;
   }
 
   canvas.width = width;
   canvas.height = height;
   let ready = false;
-  let exporting = false;
-  const canExport = () => ready && !exporting;
   let frame;
   const redraw = () => {
     ready = false;
@@ -136,6 +132,21 @@ async function showDifference(pane, images) {
       toleranceInput.blur();
     }
   });
+  redraw();
+  return () => ready;
+}
+
+async function showComparison(pane, images) {
+  const [before, after] = await Promise.all(images);
+  if (!before || !after) return;
+
+  const comparison = pane.closest('.comparison');
+  let isDifferenceReady;
+  let exporting = false;
+  const canExport = () => !exporting && (views.layered || isDifferenceReady?.());
+  const setMode = installComparisonLayout(comparison, views, state, () => vscode.setState(state), () => {
+    isDifferenceReady ??= installDifference(pane, before, after);
+  });
   async function exportComparison(action) {
     if (!canExport()) {
       closeMenu(true);
@@ -161,12 +172,14 @@ async function showDifference(pane, images) {
       vscode.postMessage({ type: action === 'copy' ? 'comparisonCopyFailed' : 'comparisonCaptureFailed' });
     }
   }
-  const closeMenu = installComparisonMenu(comparison, views, canExport, exportComparison);
+  const closeMenu = installComparisonMenu(comparison, views, canExport, exportComparison, mode => {
+    setMode(mode);
+    vscode.postMessage({ type: 'comparisonMode', mode });
+  });
   window.addEventListener('message', ({ data }) => {
     if (data?.type !== 'comparisonExportFinished') return;
     exporting = false;
   });
-  redraw();
 }
 
 const images = Array.from(document.querySelectorAll('img.image'), prepareImage);
@@ -175,5 +188,5 @@ if (difference) {
   slider.value = String(state.tolerance);
   state.tolerance = slider.valueAsNumber;
   toleranceInput.value = slider.value;
-  void showDifference(difference, images);
+  void showComparison(difference, images);
 }
