@@ -124,10 +124,16 @@ button:focus-visible {
 
 .crosshair {
   position: absolute;
+  top: 0;
+  left: 0;
   width: 15px;
   height: 15px;
-  transform: translate(-50%, -50%);
   pointer-events: none;
+  will-change: transform;
+}
+
+.viewport.cursor-tracked .image {
+  cursor: none;
 }
 
 .crosshair::before,

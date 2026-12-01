@@ -93,7 +93,8 @@ function renderDifference() {
       </div>
       <button type="button" id="save-comparison" disabled
         aria-label="${escapeHtml(t('Save comparison image'))}"
-        title="${escapeHtml(t('Save comparison image'))}">${escapeHtml(t('Save'))}</button>
+        aria-keyshortcuts="Meta+S"
+        title="${escapeHtml(t('Save comparison image'))} (Command+S)">${escapeHtml(t('Save'))}</button>
     </footer>
   </section>`;
 }

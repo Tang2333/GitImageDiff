@@ -140,8 +140,9 @@ async function showDifference(pane, images) {
       toleranceInput.blur();
     }
   });
-  save.addEventListener('click', async () => {
+  const saveComparison = async () => {
     if (!ready || saving) return;
+    views.flushPointer();
     const capture = captureComparisonPng(pane.closest('.comparison'));
     saving = true;
     updateSaveButton();
@@ -152,7 +153,15 @@ async function showDifference(pane, images) {
       updateSaveButton();
       vscode.postMessage({ type: 'comparisonCaptureFailed' });
     }
-  });
+  };
+  save.addEventListener('click', saveComparison);
+  document.addEventListener('keydown', event => {
+    if (!event.metaKey || event.altKey || event.ctrlKey || event.shiftKey || event.isComposing ||
+        event.key.toLowerCase() !== 's') return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (!event.repeat) void saveComparison();
+  }, true);
   window.addEventListener('message', ({ data }) => {
     if (data?.type !== 'comparisonExportFinished') return;
     saving = false;
