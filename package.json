@@ -3,9 +3,9 @@
   "displayName": "Git Image Diff",
   "description": "%extension.description%",
   "publisher": "tangmingwu",
-  "version": "0.8.0",
+  "version": "0.8.2",
   "engines": {
-    "vscode": "^1.148.0"
+    "vscode": "^1.107.1"
   },
   "categories": ["SCM Providers", "Visualization"],
   "main": "./src/extension.js",
@@ -46,10 +46,7 @@
         "selector": [
           { "filenamePattern": "*.{png,apng,jpg,jpeg,jpe,gif,webp,bmp,ico,avif,svg}" }
         ],
-        "priority": {
-          "textEditor": "option",
-          "diffEditor": "option"
-        }
+        "priority": "option"
       }
     ],
     "notebooks": [
@@ -64,7 +61,7 @@
     ],
     "configurationDefaults": {
       "workbench.editorAssociations": {
-        "git:/**/*.{png,apng,jpg,jpeg,jpe,gif,webp,bmp,ico,avif,svg}": "gitImageDiff.preview"
+        "git:/**/*.{png,apng,jpg,jpeg,jpe,gif,webp,bmp,ico,avif,svg}": "gitImageDiff.comparisonInput"
       },
       "workbench.diffEditorAssociations": {
         "hexdiff:/**/*.{png,apng,jpg,jpeg,jpe,gif,webp,bmp,ico,avif,svg}": "hexEditor.hexedit",

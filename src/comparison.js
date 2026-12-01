@@ -6,6 +6,7 @@ const { imageMimeType } = require('./preview');
 
 const comparisonType = 'gitImageDiff.comparisonInput';
 const comparisonScheme = 'git-image-diff';
+const imageSourceSchemes = new Set(['file', 'git', 'vscode-remote']);
 
 function comparisonSources(uri) {
   if (uri.scheme !== comparisonScheme) return { sources: [uri] };
@@ -54,25 +55,44 @@ function registerComparisonInput(context, viewType) {
     deserializeNotebook: () => new vscode.NotebookData([]),
     serializeNotebook: () => { throw new Error('Image comparisons are read-only'); }
   });
+  // VS Code 1.120 added workbench.diffEditorAssociations.
+  const [major, minor] = vscode.version.split('.').map(Number);
+  const legacyAssociations = major === 1 && minor < 120;
   const opening = new WeakSet();
   const openTabComparison = async tab => {
     const input = tab.input;
-    if (!tab.isActive || !(input instanceof vscode.TabInputNotebookDiff) ||
-        input.notebookType !== comparisonType || opening.has(tab)) return;
+    if (!tab.isActive || opening.has(tab)) return;
+
+    const notebook = (input instanceof vscode.TabInputNotebook || input instanceof vscode.TabInputNotebookDiff) &&
+      input.notebookType === comparisonType;
+    // Older hosts use a text diff when a Git revision and a working-tree file resolve to different editors.
+    const legacyDiff = legacyAssociations && input instanceof vscode.TabInputTextDiff &&
+      [input.original, input.modified].every(uri => imageSourceSchemes.has(uri.scheme) && imageMimeType(uri.path));
+    if (!notebook && !legacyDiff) return;
 
     opening.add(tab);
     try {
-      await openComparison(viewType, {
-        original: input.original,
-        modified: input.modified,
-        title: tab.label
-      }, {
+      const options = {
         viewColumn: tab.group.viewColumn,
         preview: tab.isPreview,
         preserveFocus: !tab.group.isActive
-      });
-      if (tab.group.tabs.includes(tab)) await vscode.window.tabGroups.close(tab, true);
-    } catch {
+      };
+      if (input instanceof vscode.TabInputNotebook) {
+        await vscode.commands.executeCommand('vscode.openWith', input.uri, viewType, options);
+      } else {
+        await openComparison(viewType, { original: input.original, modified: input.modified, title: tab.label }, options);
+      }
+      // The original tab can disappear while TRAE replaces the preview tab.
+      // A cleanup failure must not be reported as a failed image comparison.
+      try {
+        if (vscode.window.tabGroups.all.some(group => group.tabs.includes(tab))) {
+          await vscode.window.tabGroups.close(tab, true);
+        }
+      } catch (error) {
+        console.warn('Git Image Diff could not close the original comparison tab.', error);
+      }
+    } catch (error) {
+      console.error('Git Image Diff could not open the comparison.', error);
       void vscode.window.showErrorMessage(vscode.l10n.t('Could not open this image comparison.'));
     } finally {
       opening.delete(tab);
