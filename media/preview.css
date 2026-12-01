@@ -3,14 +3,34 @@
 }
 
 body {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
   height: 100vh;
   margin: 0;
   padding: 0;
   background: var(--vscode-editor-background);
   color: var(--vscode-editor-foreground);
   font: var(--vscode-font-size) var(--vscode-font-family);
+}
+
+.single,
+.comparison,
+.pane {
+  height: 100%;
+}
+
+.comparison {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.pane {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.pane + .pane {
+  border-left: 1px solid var(--vscode-panel-border);
 }
 
 header {
@@ -34,6 +54,17 @@ header {
   white-space: nowrap;
 }
 
+@container (max-width: 200px) {
+  header {
+    gap: 5px;
+    padding-inline: 6px;
+  }
+
+  .dimensions {
+    display: none;
+  }
+}
+
 button {
   padding: 4px 9px;
   border: 1px solid var(--vscode-button-border, transparent);
@@ -54,13 +85,13 @@ button:focus-visible {
   outline-offset: 2px;
 }
 
-.canvas {
+.viewport {
   display: flex;
   overflow: auto;
   padding: 16px;
 }
 
-.canvas img {
+.viewport .image {
   display: block;
   flex: none;
   max-width: 100%;
@@ -73,7 +104,7 @@ button:focus-visible {
   ) 0 0 / 16px 16px;
 }
 
-.canvas.actual-size img {
+.viewport.actual-size .image {
   max-width: none;
   max-height: none;
 }

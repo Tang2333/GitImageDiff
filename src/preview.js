@@ -27,19 +27,54 @@ function escapeHtml(text) {
   return text.replace(/[&<>"']/g, char => chars[char]);
 }
 
-function renderPreview(webview, media, label, filename, state) {
-  const asset = name => escapeHtml(webview.asWebviewUri(vscode.Uri.joinPath(media, name)).toString());
-  const isImage = Boolean(state.bytes && state.mime);
-  const content = isImage
-    ? `<main class="canvas" id="canvas">
-        <img id="image" src="data:${state.mime};base64,${state.bytes.toString('base64')}" alt="${escapeHtml(filename)}">
-        <p class="empty" id="decode-error" role="status" hidden>${escapeHtml(t('VS Code could not decode this image.'))}</p>
-      </main>`
-    : `<main class="empty">
-        <p role="status">${escapeHtml(state.message)}</p>
-        ${state.download ? `<button id="download" type="button">${escapeHtml(t('Download Git LFS image'))}</button>` : ''}
-      </main>`;
+function zoomButton() {
+  return `<button class="zoom" type="button" aria-pressed="false" hidden
+    data-fit="${escapeHtml(t('Fit to view'))}" title="${escapeHtml(t('Show actual size'))}">100%</button>`;
+}
 
+function renderImage({ position, label, ref, filename, mime, state }, index) {
+  const isImage = state.bytes && mime;
+  const heading = position && ref !== '~' ? t('{0} ({1})', position, label) : position ?? label;
+  const content = isImage
+    ? `<div class="viewport">
+        <img class="image" src="data:${mime};base64,${state.bytes.toString('base64')}" alt="${escapeHtml(filename)}">
+        <p class="empty decode-error" role="status" hidden>${escapeHtml(t('VS Code could not decode this image.'))}</p>
+      </div>`
+    : `<div class="empty">
+        <p role="status">${escapeHtml(state.message)}</p>
+        ${state.download ? `<button data-download-index="${index}" type="button">${escapeHtml(t('Download Git LFS image'))}</button>` : ''}
+      </div>`;
+  return `<section class="pane">
+    <header aria-label="${escapeHtml(t('Image version'))}">
+      <span class="version" title="${escapeHtml(heading)}">${escapeHtml(heading)}</span>
+      ${isImage ? `<span class="dimensions"></span>${zoomButton()}` : ''}
+    </header>
+    ${content}
+  </section>`;
+}
+
+function renderDifference() {
+  return `<section class="pane" id="difference">
+    <header>
+      <span class="version">${escapeHtml(t('Difference'))}</span>
+      <span class="dimensions"></span>
+      ${zoomButton()}
+    </header>
+    <div class="viewport">
+      <canvas id="diff-image" class="image" aria-label="${escapeHtml(t('Pixel difference image'))}" hidden></canvas>
+      <p class="empty" id="diff-status" role="status"
+         data-identical="${escapeHtml(t('No pixel differences.'))}"
+         data-too-large="${escapeHtml(t('The images are too large to generate a difference image.'))}"
+         data-error="${escapeHtml(t('Could not generate the difference image.'))}">
+        ${escapeHtml(t('The difference appears when both images are available.'))}
+      </p>
+    </div>
+  </section>`;
+}
+
+function renderPreview(webview, media, sources) {
+  const asset = name => escapeHtml(webview.asWebviewUri(vscode.Uri.joinPath(media, name)).toString());
+  const compare = sources.length === 2;
   return `<!doctype html>
 <html lang="${escapeHtml(vscode.env.language)}">
 <head>
@@ -47,16 +82,14 @@ function renderPreview(webview, media, label, filename, state) {
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src ${webview.cspSource}; script-src ${webview.cspSource};">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <link rel="stylesheet" href="${asset('preview.css')}">
+  ${compare ? `<script defer src="${asset('pixel-diff.js')}"></script>` : ''}
   <script defer src="${asset('preview.js')}"></script>
 </head>
 <body>
-  <header aria-label="${escapeHtml(t('Image version'))}">
-    <span class="version" title="${escapeHtml(label)}">${escapeHtml(label)}</span>
-    ${isImage ? `<span class="dimensions" id="dimensions"></span>
-      <button id="zoom" type="button" aria-pressed="false"
-        data-fit="${escapeHtml(t('Fit to view'))}" title="${escapeHtml(t('Show actual size'))}">100%</button>` : ''}
-  </header>
-  ${content}
+  <main class="${compare ? 'comparison' : 'single'}">
+    ${sources.map(renderImage).join('')}
+    ${compare ? renderDifference() : ''}
+  </main>
 </body>
 </html>`;
 }

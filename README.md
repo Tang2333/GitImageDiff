@@ -1,6 +1,8 @@
 # Git Image Diff
 
-在 VS Code 的源代码管理面板点击已修改的图片，编辑区域会左右显示修改前和修改后的版本。图片默认适应窗口，点击 **100%** 可查看原始尺寸。
+在 VS Code 的源代码管理面板点击已修改的图片，编辑区域会从左到右显示 **修改前**、**修改后** 和 **差异图**。图片默认适应窗口，点击 **100%** 可查看原始尺寸。
+
+差异图用粉色标记颜色、透明度或覆盖范围变化的像素，其余部分透明。两张图按左上角对齐，动画图片比较默认帧。两张图的像素完全相同时会显示提示。
 
 | 点击位置 | 左侧 | 右侧 |
 | --- | --- | --- |
@@ -14,8 +16,8 @@
 
 ## 安装
 
-需要桌面版 VS Code 1.148 或更新版本。打开 VS Code 的扩展面板，从右上角 `…` 菜单选择 **从 VSIX 安装…**，然后选择 `git-image-diff-0.1.0.vsix`。
+需要桌面版 VS Code 1.148 或更新版本。打开 VS Code 的扩展面板，从右上角 `…` 菜单选择 **从 VSIX 安装…**，然后选择 `git-image-diff-0.2.0.vsix`。
 
 ## 开发
 
-用 VS Code 打开项目目录并按 `F5`，在启动的扩展开发宿主中打开 Git 仓库。使用 `npm test` 运行 Git LFS 测试，使用 `npx @vscode/vsce package --allow-missing-repository --skip-license` 打包。
+用 VS Code 打开项目目录并按 `F5`，在启动的扩展开发宿主中打开 Git 仓库。使用 `npm test` 运行 Git LFS 和像素差异测试，使用 `npx @vscode/vsce package --allow-missing-repository --skip-license` 打包。

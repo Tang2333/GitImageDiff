@@ -4,6 +4,7 @@ const vscode = require('vscode');
 const path = require('node:path');
 const { parseLfsPointer, findLfsObject, downloadLfsObject } = require('./git-lfs');
 const { renderPreview, imageMimeType } = require('./preview');
+const { comparisonSources, registerComparisonInput } = require('./comparison');
 
 const viewType = 'gitImageDiff.preview';
 const t = vscode.l10n.t;
@@ -64,34 +65,65 @@ class ImagePreviewProvider {
     const { webview } = panel;
     webview.options = { enableScripts: true, localResourceRoots: [this.media] };
 
-    let details;
+    let sources;
     try {
-      details = resourceDetails(uri);
-    } catch {
-      webview.html = renderPreview(webview, this.media, t('Image'), path.basename(uri.path), {
-        message: t('Could not read this image version.')
+      const comparison = comparisonSources(uri);
+      sources = comparison.sources.map((source, index) => {
+        const details = resourceDetails(source);
+        const filename = path.posix.basename(details.file.path);
+        return {
+          ...details,
+          uri: source,
+          filename,
+          mime: imageMimeType(filename),
+          position: comparison.sources.length === 2 ? (index === 0 ? t('Before') : t('After')) : undefined,
+          state: { message: t('Loading image…') }
+        };
       });
+      if (comparison.title) panel.title = comparison.title;
+    } catch {
+      webview.html = renderPreview(webview, this.media, [{
+        label: t('Image'),
+        filename: path.basename(uri.path),
+        state: { message: t('Could not read this image version.') }
+      }]);
       return;
     }
 
-    const { file, ref, label } = details;
-    const filename = path.posix.basename(file.path);
-    const mime = imageMimeType(filename);
+    const render = () => {
+      webview.html = renderPreview(webview, this.media, sources);
+    };
+    render();
+
     const git = vscode.extensions.getExtension('vscode.git')?.exports?.getAPI(1);
+    const watchers = sources.map(source => this.watchSnapshot(source, git, render));
+    const messages = webview.onDidReceiveMessage(message => {
+      if (message?.type === 'download' && Number.isInteger(message.index)) {
+        watchers[message.index]?.download();
+      }
+    });
+    panel.onDidDispose(() => {
+      messages.dispose();
+      watchers.forEach(watcher => watcher.dispose());
+    });
+  }
+
+  watchSnapshot(source, git, render) {
+    const { uri, file, ref, mime } = source;
     const lifetime = new AbortController();
     const listeners = [];
-    let previous;
     let timer;
     let busy = false;
     let needsRefresh = false;
 
     const display = state => {
       if (lifetime.signal.aborted) return;
+      const previous = source.state;
       if (state.bytes && previous?.bytes?.equals(state.bytes)) return;
       if (!state.bytes && state.message === previous?.message &&
           state.download?.pointer.oid === previous?.download?.pointer.oid) return;
-      previous = state;
-      webview.html = renderPreview(webview, this.media, label, filename, { ...state, mime });
+      source.state = state;
+      render();
     };
 
     const scheduleRefresh = () => {
@@ -105,7 +137,7 @@ class ImagePreviewProvider {
         return;
       }
       busy = true;
-      const job = previous?.download;
+      const job = source.state.download;
       try {
         if (download && job) {
           display({ message: t('Downloading Git LFS image…') });
@@ -128,10 +160,6 @@ class ImagePreviewProvider {
         }
       }
     };
-
-    listeners.push(webview.onDidReceiveMessage(message => {
-      if (message?.type === 'download' && previous?.download && vscode.workspace.isTrusted) void update(true);
-    }));
 
     if (uri.scheme === 'file') {
       const watcher = vscode.workspace.createFileSystemWatcher(new vscode.RelativePattern(
@@ -160,18 +188,19 @@ class ImagePreviewProvider {
     }
     listeners.push(vscode.workspace.onDidGrantWorkspaceTrust(scheduleRefresh));
 
-    panel.onDidDispose(() => {
-      lifetime.abort();
-      clearTimeout(timer);
-      listeners.forEach(listener => listener.dispose());
-    });
+    if (mime) void update();
+    else display({ message: t('This file type cannot be previewed as an image.') });
 
-    if (!mime) {
-      display({ message: t('This file type cannot be previewed as an image.') });
-      return;
-    }
-    display({ message: t('Loading image…') });
-    void update();
+    return {
+      download() {
+        if (source.state.download && vscode.workspace.isTrusted) void update(true);
+      },
+      dispose() {
+        lifetime.abort();
+        clearTimeout(timer);
+        listeners.forEach(listener => listener.dispose());
+      }
+    };
   }
 }
 
@@ -179,6 +208,7 @@ function activate(context) {
   context.subscriptions.push(vscode.window.registerCustomEditorProvider(viewType, new ImagePreviewProvider(context), {
     supportsMultipleEditorsPerDocument: true
   }));
+  registerComparisonInput(context, viewType);
 }
 
 module.exports = { activate };
