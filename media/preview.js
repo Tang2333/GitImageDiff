@@ -6,7 +6,7 @@ const slider = document.querySelector('#tolerance');
 const toleranceInput = document.querySelector('#tolerance-value');
 const state = {
   view: saved?.scale ? saved : saved?.view,
-  tolerance: saved?.tolerance ?? Number(slider?.value ?? 18),
+  tolerance: saved?.tolerance ?? slider?.valueAsNumber,
   split: saved?.split ?? 50,
   opacity: saved?.opacity ?? 50
 };
@@ -108,6 +108,7 @@ function installDifference(pane, before, after) {
     if (value === state.tolerance) return;
     state.tolerance = value;
     vscode.setState(state);
+    vscode.postMessage({ type: 'comparisonTolerance', tolerance: value });
     redraw();
   };
   slider.addEventListener('input', () => {

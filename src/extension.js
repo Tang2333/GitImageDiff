@@ -3,7 +3,7 @@
 const vscode = require('vscode');
 const path = require('node:path');
 const { parseLfsPointer, findLfsObject, downloadLfsObject } = require('./git-lfs');
-const { renderPreview, imageMimeType, isComparisonMode } = require('./preview');
+const { renderPreview, imageMimeType, isComparisonMode, isComparisonTolerance } = require('./preview');
 const { comparisonSources, registerComparisonInput, registerExplorerComparison } = require('./comparison');
 
 const viewType = 'gitImageDiff.preview';
@@ -11,6 +11,7 @@ const t = vscode.l10n.t;
 const pngSignature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
 const lastSaveDirectoryKey = 'lastComparisonSaveDirectory';
 const comparisonModeKey = 'comparisonDisplayMode';
+const comparisonToleranceKey = 'comparisonTolerance';
 
 function resourceDetails(uri) {
   if (uri.scheme === 'git') {
@@ -133,8 +134,9 @@ class ImagePreviewProvider {
     }
 
     let mode = this.comparisonMode;
+    let tolerance = this.globalState.get(comparisonToleranceKey);
     const render = () => {
-      webview.html = renderPreview(webview, this.media, sources, mode);
+      webview.html = renderPreview(webview, this.media, sources, mode, tolerance);
     };
     render();
 
@@ -150,6 +152,11 @@ class ImagePreviewProvider {
       if (message?.type === 'comparisonMode' && isComparisonMode(message.mode)) {
         mode = this.comparisonMode = message.mode;
         await this.globalState.update(comparisonModeKey, mode).then(undefined, () => {});
+        return;
+      }
+      if (message?.type === 'comparisonTolerance' && isComparisonTolerance(message.tolerance)) {
+        tolerance = message.tolerance;
+        await this.globalState.update(comparisonToleranceKey, tolerance).then(undefined, () => {});
         return;
       }
       if (message?.type === 'comparisonCaptureFailed') {

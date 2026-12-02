@@ -72,8 +72,9 @@ function renderImage({ position, label, ref, filename, mime, state }, index) {
   </section>`;
 }
 
-function renderDifference() {
-  const toleranceRange = 'min="0" max="255" step="1" value="18" disabled';
+function renderDifference(tolerance) {
+  const initialTolerance = isComparisonTolerance(tolerance) ? tolerance : 18;
+  const toleranceRange = `min="0" max="255" step="1" value="${initialTolerance}" disabled`;
   return `<section class="pane" id="difference">
     <header>
       <span class="version">${escapeHtml(t('Difference'))}</span>
@@ -138,7 +139,11 @@ function isComparisonMode(mode) {
   return comparisonModes.has(mode);
 }
 
-function renderPreview(webview, media, sources, mode) {
+function isComparisonTolerance(tolerance) {
+  return Number.isInteger(tolerance) && tolerance >= 0 && tolerance <= 255;
+}
+
+function renderPreview(webview, media, sources, mode, tolerance) {
   const asset = name => escapeHtml(webview.asWebviewUri(vscode.Uri.joinPath(media, name)).toString());
   const compare = sources.length === 2;
   const initialMode = isComparisonMode(mode) ? mode : 'columns';
@@ -159,11 +164,11 @@ function renderPreview(webview, media, sources, mode) {
 <body>
   <main ${compare ? `class="comparison" data-initial-mode="${initialMode}"` : 'class="single"'}>
     ${sources.map(renderImage).join('')}
-    ${compare ? renderDifference() + renderComparisonControls() : ''}
+    ${compare ? renderDifference(tolerance) + renderComparisonControls() : ''}
   </main>
   ${compare ? renderComparisonMenu() : ''}
 </body>
 </html>`;
 }
 
-module.exports = { renderPreview, imageMimeType, isComparisonMode };
+module.exports = { renderPreview, imageMimeType, isComparisonMode, isComparisonTolerance };
