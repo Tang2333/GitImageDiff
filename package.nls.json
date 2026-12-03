@@ -1,5 +1,5 @@
 {
-  "extension.description": "Compare images from Git or the Explorer side by side with a pixel difference view and Git LFS support.",
+  "extension.description": "对比 Git 和资源管理器中的图片，查看像素差异，支持 Git LFS。 | Compare Git and Explorer images with pixel diffs and Git LFS support.",
   "extension.compareSelectedImages": "Compare with Git Image Diff",
   "extension.comparisonInput": "Git Image Diff Comparison",
   "extension.workspaceTrust": "Trust the workspace to resolve Git LFS objects."

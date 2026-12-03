@@ -1,5 +1,9 @@
 # Git Image Diff
 
+[简体中文](#简体中文) · [English](#english)
+
+## 简体中文
+
 在 VS Code 的源代码管理面板点击已修改的图片，编辑区域会从左到右显示 **修改前**、**修改后** 和 **差异图**。
 
 在资源管理器中选中两张图片，右键选择 **使用 Git Image Diff 对比**。左右标题栏显示各自相对于工作区的路径。支持差异编辑器关联的 VS Code 也可以用 **选择以进行比较** 和 **与已选项目进行比较** 逐张选择。TRAE 1.107.1 的原生本地文件比较会打开 IDE 自带预览，进入扩展视图时请使用 **使用 Git Image Diff 对比**。
@@ -36,10 +40,56 @@
 
 支持 PNG、APNG、JPEG、GIF、WebP、BMP、ICO、AVIF 和 SVG。Git LFS 图片优先使用本地对象缓存，也可以使用内容完全匹配的工作区文件。对象缺失时，点击 **下载 Git LFS 图片** 可从 Git LFS 远程下载该版本，下载使用本机 Git LFS 和仓库的远程配置。
 
-## 安装
+### 安装
 
 支持桌面版 VS Code 1.106.1 或更新版本。已验证基于 VS Code 1.106.1 的 CodeBuddy CN 和基于 1.107.1 的 TRAE。打开扩展面板，从右上角 `…` 菜单选择 **从 VSIX 安装…**，然后选择 `git-image-diff-0.8.4.vsix`。
 
-## 开发
+### 开发
 
 用 VS Code 打开项目目录并按 `F5`，在启动的扩展开发宿主中打开 Git 仓库。使用 `npm test` 运行 Git LFS 和像素差异测试，使用 `npx @vscode/vsce package --allow-missing-repository --skip-license` 打包。
+
+## English
+
+Click a changed image in the VS Code Source Control view to see the **Before**, **After**, and **Difference** images side by side.
+
+To compare two files in the Explorer, select both images, right-click, and choose **Compare with Git Image Diff**. The headers show each file’s path relative to the workspace. VS Code versions that support diff editor associations also let you pick the files individually with **Select for Compare** and **Compare with Selected**. In TRAE 1.107.1, the native compare command opens the built-in preview. Use **Compare with Git Image Diff** to open the extension’s view.
+
+Right-click the comparison to switch display modes. New comparisons use the last selected mode, including after restarting VS Code.
+
+| Display mode | How to use it |
+| --- | --- |
+| Three columns | View both images and the difference side by side. |
+| Swipe split | Drag the divider to reveal each image. |
+| Opacity overlay | Adjust the opacity of the top image with the bottom slider. |
+| Blink comparison | Alternate between the two images in place. Use the bottom button to pause or resume. |
+| Linked magnifiers | Move the pointer to magnify the same area in all three panes. |
+
+- Scroll over an image to zoom all panes around the pixel under the pointer.
+- Drag an image with the left mouse button to pan all panes together.
+- Click **100%** to view actual size, or click **Fit to view** to restore the default view.
+- The crosshairs track the same position across the three panes. The Before and After status bars show zero-based X and Y coordinates and RGBA values.
+- Right-click and choose **Save**, or press **Command+S**, to save the comparison as a PNG. The dialog remembers the last successful save directory across restarts.
+- Choose **Copy**, or press **Command+C**, to copy the same PNG to the system clipboard.
+- Saved and copied images include the current view, headers, and status bars. When the pointer is over an image, they also include the crosshairs, coordinates, and RGBA values.
+
+Resizing the editor preserves each image’s aspect ratio and clips it to its pane.
+
+The difference image shows matching pixels in gray, changes within tolerance in blue, and changes above tolerance in red. Use the slider or number field to set the tolerance from 0 to 255. It is measured as the largest difference across the RGBA channels. The initial value is 18, and new comparisons remember the last value across restarts. Fully transparent pixels are compared without their RGB values. Pixels that exist in only one image are red. Images align at the top left, and animated images are compared using their default frames.
+
+| Source Control entry | Before | After |
+| --- | --- | --- |
+| Changes | Staged version, or HEAD if no version is staged | Working tree |
+| Staged Changes | HEAD | Staged version |
+| Source Control Graph → expanded commit → image file | Comparison base commit | Selected commit |
+
+If VS Code opens a single version, as it can for a file added or deleted in a commit, the editor shows that version.
+
+Supported formats include PNG, APNG, JPEG, GIF, WebP, BMP, ICO, AVIF, and SVG. Git LFS images use the local object cache or an exact match in the working tree. If an object is missing, **Download Git LFS image** uses your local Git LFS installation and the repository’s remote configuration to fetch that version.
+
+### Installation
+
+Supports desktop VS Code 1.106.1 and later. Tested with CodeBuddy CN based on 1.106.1 and TRAE based on 1.107.1. In the Extensions view, open the `…` menu, choose **Install from VSIX…**, and select `git-image-diff-0.8.4.vsix`.
+
+### Development
+
+Open the project in VS Code and press `F5`. In the Extension Development Host, open a Git repository. Run `npm test` to check Git LFS and pixel differences. Run `npx @vscode/vsce package --allow-missing-repository --skip-license` to build the VSIX.
