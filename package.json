@@ -3,7 +3,8 @@
   "displayName": "Git Image Diff",
   "description": "%extension.description%",
   "publisher": "tangmingwu",
-  "version": "0.8.4",
+  "license": "MIT",
+  "version": "0.8.5",
   "engines": {
     "vscode": "^1.106.1"
   },

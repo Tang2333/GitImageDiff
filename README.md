@@ -2,6 +2,10 @@
 
 [简体中文](#简体中文) · [English](#english)
 
+![演示像素差异、同步缩放和滑动分割 / Demo of pixel differences, synchronized zoom, and swipe split](docs/images/image-comparison.gif)
+
+![从 Git 更改、暂存区、历史提交和资源管理器打开图片对比 / Open a comparison from Changes, Staged Changes, Commit History, or Explorer](docs/images/open-comparison.gif)
+
 ## 简体中文
 
 在 VS Code 的源代码管理面板点击已修改的图片，编辑区域会从左到右显示 **修改前**、**修改后** 和 **差异图**。
@@ -42,11 +46,13 @@
 
 ### 安装
 
-支持桌面版 VS Code 1.106.1 或更新版本。已验证基于 VS Code 1.106.1 的 CodeBuddy CN 和基于 1.107.1 的 TRAE。打开扩展面板，从右上角 `…` 菜单选择 **从 VSIX 安装…**，然后选择 `git-image-diff-0.8.4.vsix`。
+支持桌面版 VS Code 1.106.1 或更新版本。已验证基于 VS Code 1.106.1 的 CodeBuddy CN 和基于 1.107.1 的 TRAE。打开扩展面板，从右上角 `…` 菜单选择 **从 VSIX 安装…**，然后选择 `git-image-diff-0.8.5.vsix`。
 
 ### 开发
 
-用 VS Code 打开项目目录并按 `F5`，在启动的扩展开发宿主中打开 Git 仓库。使用 `npm test` 运行 Git LFS 和像素差异测试，使用 `npx @vscode/vsce package --allow-missing-repository --skip-license` 打包。
+用 VS Code 打开项目目录并按 `F5`，在启动的扩展开发宿主中打开 Git 仓库。使用 `npm test` 运行 Git LFS 和像素差异测试。
+
+本地打包使用 `npx @vscode/vsce package --allow-missing-repository --no-rewrite-relative-links`。发布商店时，将 `docs/images/` 下的演示动图托管到公开的 HTTPS 地址，并改用 `--baseImagesUrl` 指定资源基址。打包工具会把动图的相对路径拼接到该基址后。
 
 ## English
 
@@ -88,8 +94,10 @@ Supported formats include PNG, APNG, JPEG, GIF, WebP, BMP, ICO, AVIF, and SVG. G
 
 ### Installation
 
-Supports desktop VS Code 1.106.1 and later. Tested with CodeBuddy CN based on 1.106.1 and TRAE based on 1.107.1. In the Extensions view, open the `…` menu, choose **Install from VSIX…**, and select `git-image-diff-0.8.4.vsix`.
+Supports desktop VS Code 1.106.1 and later. Tested with CodeBuddy CN based on 1.106.1 and TRAE based on 1.107.1. In the Extensions view, open the `…` menu, choose **Install from VSIX…**, and select `git-image-diff-0.8.5.vsix`.
 
 ### Development
 
-Open the project in VS Code and press `F5`. In the Extension Development Host, open a Git repository. Run `npm test` to check Git LFS and pixel differences. Run `npx @vscode/vsce package --allow-missing-repository --skip-license` to build the VSIX.
+Open the project in VS Code and press `F5`. In the Extension Development Host, open a Git repository. Run `npm test` to check Git LFS and pixel differences.
+
+To build a local VSIX, run `npx @vscode/vsce package --allow-missing-repository --no-rewrite-relative-links`. For a Marketplace build, host the GIFs under `docs/images/` at public HTTPS URLs and use `--baseImagesUrl` to resolve their relative paths to the hosted files.
