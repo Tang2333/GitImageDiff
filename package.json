@@ -4,8 +4,12 @@
   "description": "%extension.description%",
   "publisher": "tangmingwu",
   "license": "MIT",
-  "version": "0.9.5",
+  "version": "0.9.6",
   "icon": "media/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Tang2333/GitImageDiff.git"
+  },
   "engines": {
     "vscode": "^1.106.1"
   },
