@@ -179,4 +179,4 @@ function renderPreview(webview, media, sources, mode, tolerance) {
 </html>`;
 }
 
-module.exports = { renderPreview, imageMimeType, isComparisonMode, isComparisonTolerance };
+module.exports = { escapeHtml, renderPreview, imageMimeType, isComparisonMode, isComparisonTolerance };

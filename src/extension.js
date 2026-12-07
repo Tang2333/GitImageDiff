@@ -9,6 +9,7 @@ const {
 } = require('./comparison');
 const { registerOpenComparisons } = require('./open-comparisons');
 const { registerWorkspaceFiles } = require('./workspace-files');
+const { registerDemos } = require('./demos');
 
 const viewType = 'gitImageDiff.preview';
 const t = vscode.l10n.t;
@@ -288,6 +289,7 @@ function activate(context) {
   registerExplorerComparison(context, viewType);
   registerOpenComparisons(context, viewType);
   registerWorkspaceFiles(context);
+  registerDemos(context);
 }
 
 module.exports = { activate };

@@ -7,6 +7,7 @@
   "view.openComparisons": "Open Comparisons",
   "welcome.workspaceFiles": "Open a folder to browse files and compare images.\n[Open Folder](command:vscode.openFolder)",
   "welcome.openComparisons": "Open an image comparison from Source Control or select two images in Explorer.",
+  "command.showDemos": "View Demos",
   "command.refreshFiles": "Refresh Explorer",
   "command.newFile": "New File…",
   "command.newFolder": "New Folder…",

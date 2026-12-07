@@ -7,6 +7,7 @@
   "view.openComparisons": "打开的对比项",
   "welcome.workspaceFiles": "打开文件夹以浏览文件和对比图片。\n[打开文件夹](command:vscode.openFolder)",
   "welcome.openComparisons": "从源代码管理打开图片对比，或在资源管理器中选择两张图片。",
+  "command.showDemos": "查看演示动图",
   "command.refreshFiles": "刷新资源管理器",
   "command.newFile": "新建文件…",
   "command.newFolder": "新建文件夹…",

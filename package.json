@@ -4,7 +4,8 @@
   "description": "%extension.description%",
   "publisher": "tangmingwu",
   "license": "MIT",
-  "version": "0.9.3",
+  "version": "0.9.5",
+  "icon": "media/icon.png",
   "engines": {
     "vscode": "^1.106.1"
   },
@@ -24,7 +25,7 @@
   "contributes": {
     "viewsContainers": {
       "activitybar": [
-        { "id": "gitImageDiff", "title": "Git Image Diff", "icon": "$(git-compare)" }
+        { "id": "gitImageDiff", "title": "Git Image Diff", "icon": "media/sidebar-icon.svg" }
       ]
     },
     "views": {
@@ -45,6 +46,7 @@
       }
     ],
     "commands": [
+      { "command": "gitImageDiff.showDemos", "title": "%command.showDemos%", "category": "Git Image Diff" },
       {
         "command": "gitImageDiff.compareSelectedImages",
         "title": "%extension.compareSelectedImages%"
@@ -88,6 +90,13 @@
       { "command": "gitImageDiff.closeComparisons", "key": "delete", "mac": "backspace", "when": "focusedView == gitImageDiff.openComparisons && listFocus && !inputFocus" }
     ],
     "menus": {
+      "extension/context": [
+        {
+          "command": "gitImageDiff.showDemos",
+          "when": "extension == tangmingwu.git-image-diff && extensionStatus == installed && isExtensionEnabled",
+          "group": "2_configure"
+        }
+      ],
       "editor/title/context": [
         { "command": "gitImageDiff.copyComparisonFilename", "when": "resourceScheme == git-image-diff", "group": "4_copy@10" },
         { "command": "gitImageDiff.copyComparisonAbsolutePath", "when": "resourceScheme == git-image-diff", "group": "4_copy@20" },

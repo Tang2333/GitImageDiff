@@ -2,6 +2,10 @@
 
 [简体中文](#简体中文) · [English](#english)
 
+本地从 VSIX 安装后，可在扩展详情页的齿轮菜单中选择 **查看演示动图**，或在命令面板运行 **Git Image Diff: 查看演示动图**，直接播放安装包中的演示。
+
+After installing from a local VSIX, choose **View Demos** from the extension’s gear menu or run **Git Image Diff: View Demos** from the Command Palette to play the bundled animations.
+
 ![演示像素差异、同步缩放和滑动分割 / Demo of pixel differences, synchronized zoom, and swipe split](docs/images/image-comparison.gif)
 
 ![从 Git 更改、暂存区、历史提交和资源管理器打开图片对比 / Open a comparison from Changes, Staged Changes, Commit History, or Explorer](docs/images/open-comparison.gif)
@@ -59,7 +63,7 @@
 
 ### 安装
 
-支持桌面版 VS Code 1.106.1 或更新版本。已验证基于 VS Code 1.106.1 的 CodeBuddy CN 和基于 1.107.1 的 TRAE。打开扩展面板，从右上角 `…` 菜单选择 **从 VSIX 安装…**，然后选择 `git-image-diff-0.9.3.vsix`。
+支持桌面版 VS Code 1.106.1 或更新版本。已验证基于 VS Code 1.106.1 的 CodeBuddy CN 和基于 1.107.1 的 TRAE。打开扩展面板，从右上角 `…` 菜单选择 **从 VSIX 安装…**，然后选择 `git-image-diff-0.9.5.vsix`。
 
 ### 开发
 
@@ -118,7 +122,7 @@ Supported formats include PNG, APNG, JPEG, GIF, WebP, BMP, ICO, AVIF, and SVG. G
 
 ### Installation
 
-Supports desktop VS Code 1.106.1 and later. Tested with CodeBuddy CN based on 1.106.1 and TRAE based on 1.107.1. In the Extensions view, open the `…` menu, choose **Install from VSIX…**, and select `git-image-diff-0.9.3.vsix`.
+Supports desktop VS Code 1.106.1 and later. Tested with CodeBuddy CN based on 1.106.1 and TRAE based on 1.107.1. In the Extensions view, open the `…` menu, choose **Install from VSIX…**, and select `git-image-diff-0.9.5.vsix`.
 
 ### Development
 
