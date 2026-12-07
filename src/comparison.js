@@ -7,6 +7,7 @@ const { imageMimeType } = require('./preview');
 const comparisonType = 'gitImageDiff.comparisonInput';
 const comparisonScheme = 'git-image-diff';
 const imageSourceSchemes = new Set(['file', 'git', 'vscode-remote']);
+const t = vscode.l10n.t;
 
 function isImageComparison(uri) {
   return uri.scheme === comparisonScheme;
@@ -19,6 +20,37 @@ function comparisonSources(uri) {
   const sources = [vscode.Uri.parse(original), vscode.Uri.parse(modified)];
   const compareFiles = Array.isArray(labels) || sources.every(({ scheme }) => scheme === 'file' || scheme === 'vscode-remote');
   return { sources, title, labels: compareFiles ? sources.map(source => vscode.workspace.asRelativePath(source)) : undefined };
+}
+
+function resourceDetails(uri) {
+  if (uri.scheme === 'git') {
+    const { path: gitPath, ref } = JSON.parse(uri.query);
+    if (typeof gitPath !== 'string' || typeof ref !== 'string') throw new Error('Invalid Git resource');
+
+    const label = ref === '' || ref === 'index' ? t('Index') :
+      ref === '~' ? t('Before working tree changes') :
+      /^[a-f0-9]{40,64}$/.test(ref) ? ref.slice(0, 8) : ref;
+    return { file: vscode.Uri.file(gitPath), label, ref };
+  }
+  return { file: uri, label: uri.scheme === 'file' ? t('Working tree') : t('Image') };
+}
+
+const fileInfoFormats = new Map([
+  ['filename', file => basename(file.path)],
+  ['absolutePath', file => file.fsPath],
+  ['relativePath', file => vscode.workspace.asRelativePath(file)]
+]);
+
+async function copyImageFileInfo(files, kind) {
+  const format = fileInfoFormats.get(kind);
+  if (!format || !files.length) return;
+
+  const unique = new Map(files.map(file => [file.toString(), file]));
+  try {
+    await vscode.env.clipboard.writeText([...unique.values()].map(format).join('\n'));
+  } catch {
+    void vscode.window.showErrorMessage(t('Could not copy image file information.'));
+  }
 }
 
 function openComparison(viewType, { original, modified, title, labels }, options) {
@@ -114,4 +146,6 @@ function registerComparisonInput(context, viewType) {
   }
 }
 
-module.exports = { comparisonSources, isImageComparison, registerComparisonInput, registerExplorerComparison };
+module.exports = {
+  comparisonSources, resourceDetails, copyImageFileInfo, isImageComparison, registerComparisonInput, registerExplorerComparison
+};

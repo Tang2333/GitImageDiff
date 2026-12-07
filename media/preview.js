@@ -138,16 +138,12 @@ function installDifference(pane, before, after) {
 }
 
 async function showComparison(pane, images) {
-  const [before, after] = await Promise.all(images);
-  if (!before || !after) return;
-
   const comparison = pane.closest('.comparison');
+  let setMode;
   let isDifferenceReady;
   let exporting = false;
   const canExport = () => !exporting && (views.layered || isDifferenceReady?.());
-  const setMode = installComparisonLayout(comparison, views, state, () => vscode.setState(state), () => {
-    isDifferenceReady ??= installDifference(pane, before, after);
-  });
+
   async function exportComparison(action) {
     if (!canExport()) {
       closeMenu(true);
@@ -173,9 +169,24 @@ async function showComparison(pane, images) {
       vscode.postMessage({ type: action === 'copy' ? 'comparisonCopyFailed' : 'comparisonCaptureFailed' });
     }
   }
-  const closeMenu = installComparisonMenu(comparison, views, canExport, exportComparison, mode => {
-    setMode(mode);
-    vscode.postMessage({ type: 'comparisonMode', mode });
+  const closeMenu = installComparisonMenu(comparison, views, {
+    isReady: () => Boolean(setMode),
+    canExport,
+    onExport: exportComparison,
+    onMode(mode) {
+      setMode(mode);
+      vscode.postMessage({ type: 'comparisonMode', mode });
+    },
+    onFileInfo(index, kind) {
+      vscode.postMessage({ type: 'copyImageFileInfo', index, kind });
+    }
+  });
+
+  const [before, after] = await Promise.all(images);
+  if (!before || !after) return;
+
+  setMode = installComparisonLayout(comparison, views, state, () => vscode.setState(state), () => {
+    isDifferenceReady ??= installDifference(pane, before, after);
   });
   window.addEventListener('message', ({ data }) => {
     if (data?.type !== 'comparisonExportFinished') return;

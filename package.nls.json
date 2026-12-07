@@ -13,6 +13,8 @@
   "command.openBeside": "Open to the Side",
   "command.revealFileInExplorer": "Reveal in VS Code Explorer",
   "command.copyFilePath": "Copy Path",
+  "command.copyFileName": "Copy File Name",
+  "command.copyFullPath": "Copy Full Path",
   "command.copyRelativeFilePath": "Copy Relative Path",
   "command.renameFile": "Rename…",
   "command.trashFiles": "Move to Trash…",

@@ -62,8 +62,8 @@ function renderImage({ position, label, ref, filename, mime, state }, index) {
         <p role="status">${escapeHtml(state.message)}</p>
         ${state.download ? `<button data-download-index="${index}" type="button">${escapeHtml(t('Download Git LFS image'))}</button>` : ''}
       </div>`;
-  return `<section class="pane">
-    <header aria-label="${escapeHtml(t('Image version'))}">
+  return `<section class="pane"${position ? ` data-source-index="${index}"` : ''}>
+    <header aria-label="${escapeHtml(position ? heading : t('Image version'))}"${position ? ' tabindex="0" aria-haspopup="menu"' : ''}>
       <span class="version" title="${escapeHtml(heading)}">${escapeHtml(heading)}</span>
       ${isImage ? `<span class="dimensions"></span>${zoomButton()}` : ''}
     </header>
@@ -105,17 +105,25 @@ function renderDifference(tolerance) {
 
 function renderComparisonMenu() {
   return `<div class="comparison-menu" role="menu" aria-label="${escapeHtml(t('Comparison actions'))}" hidden>
-    <div role="group" aria-label="${escapeHtml(t('Display mode'))}">
-    ${Array.from(comparisonModes, ([id, label]) => `<button type="button" role="menuitemradio"
-      data-mode="${id}" aria-checked="false"><span>${escapeHtml(t(label))}</span></button>`).join('')}
+    <div data-file-actions role="group" aria-label="${escapeHtml(t('Image file information'))}">
+      <button type="button" role="menuitem" data-file-info="filename">${escapeHtml(t('Copy File Name'))}</button>
+      <button type="button" role="menuitem" data-file-info="absolutePath">${escapeHtml(t('Copy Full Path'))}</button>
+      <button type="button" role="menuitem" data-file-info="relativePath">${escapeHtml(t('Copy Relative Path'))}</button>
     </div>
-    <div class="menu-separator" role="separator"></div>
-    <button type="button" role="menuitem" data-action="save" aria-keyshortcuts="Meta+S">
-      <span>${escapeHtml(t('Save'))}</span><kbd aria-hidden="true">⌘S</kbd>
-    </button>
-    <button type="button" role="menuitem" data-action="copy" aria-keyshortcuts="Meta+C">
-      <span>${escapeHtml(t('Copy'))}</span><kbd aria-hidden="true">⌘C</kbd>
-    </button>
+    <div data-file-actions-separator class="menu-separator" role="separator" hidden></div>
+    <div data-comparison-actions>
+      <div role="group" aria-label="${escapeHtml(t('Display mode'))}">
+      ${Array.from(comparisonModes, ([id, label]) => `<button type="button" role="menuitemradio"
+        data-mode="${id}" aria-checked="false"><span>${escapeHtml(t(label))}</span></button>`).join('')}
+      </div>
+      <div class="menu-separator" role="separator"></div>
+      <button type="button" role="menuitem" data-action="save" aria-keyshortcuts="Meta+S">
+        <span>${escapeHtml(t('Save'))}</span><kbd aria-hidden="true">⌘S</kbd>
+      </button>
+      <button type="button" role="menuitem" data-action="copy" aria-keyshortcuts="Meta+C">
+        <span>${escapeHtml(t('Copy'))}</span><kbd aria-hidden="true">⌘C</kbd>
+      </button>
+    </div>
   </div>`;
 }
 

@@ -13,6 +13,8 @@
   "command.openBeside": "在侧边打开",
   "command.revealFileInExplorer": "在 VS Code 资源管理器中显示",
   "command.copyFilePath": "复制路径",
+  "command.copyFileName": "复制文件名",
+  "command.copyFullPath": "复制文件全路径",
   "command.copyRelativeFilePath": "复制相对路径",
   "command.renameFile": "重命名…",
   "command.trashFiles": "移到废纸篓…",

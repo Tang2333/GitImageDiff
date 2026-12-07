@@ -4,7 +4,9 @@ const vscode = require('vscode');
 const path = require('node:path');
 const { parseLfsPointer, findLfsObject, downloadLfsObject } = require('./git-lfs');
 const { renderPreview, imageMimeType, isComparisonMode, isComparisonTolerance } = require('./preview');
-const { comparisonSources, registerComparisonInput, registerExplorerComparison } = require('./comparison');
+const {
+  comparisonSources, resourceDetails, copyImageFileInfo, registerComparisonInput, registerExplorerComparison
+} = require('./comparison');
 const { registerOpenComparisons } = require('./open-comparisons');
 const { registerWorkspaceFiles } = require('./workspace-files');
 
@@ -14,19 +16,6 @@ const pngSignature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
 const lastSaveDirectoryKey = 'lastComparisonSaveDirectory';
 const comparisonModeKey = 'comparisonDisplayMode';
 const comparisonToleranceKey = 'comparisonTolerance';
-
-function resourceDetails(uri) {
-  if (uri.scheme === 'git') {
-    const { path: gitPath, ref } = JSON.parse(uri.query);
-    if (typeof gitPath !== 'string' || typeof ref !== 'string') throw new Error('Invalid Git resource');
-
-    const label = ref === '' || ref === 'index' ? t('Index') :
-      ref === '~' ? t('Before working tree changes') :
-      /^[a-f0-9]{40,64}$/.test(ref) ? ref.slice(0, 8) : ref;
-    return { file: vscode.Uri.file(gitPath), label, ref };
-  }
-  return { file: uri, label: uri.scheme === 'file' ? t('Working tree') : t('Image') };
-}
 
 class ImagePreviewProvider {
   constructor(context) {
@@ -151,6 +140,12 @@ class ImagePreviewProvider {
         watchers[message.index]?.download();
       }
       if (sources.length !== 2) return;
+      if (message?.type === 'copyImageFileInfo') {
+        const { index, kind } = message;
+        if (index === null) await copyImageFileInfo(sources.map(source => source.file), kind);
+        else if (Number.isInteger(index) && sources[index]) await copyImageFileInfo([sources[index].file], kind);
+        return;
+      }
       if (message?.type === 'comparisonMode' && isComparisonMode(message.mode)) {
         mode = this.comparisonMode = message.mode;
         await this.globalState.update(comparisonModeKey, mode).then(undefined, () => {});

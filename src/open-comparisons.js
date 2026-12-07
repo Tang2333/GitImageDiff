@@ -1,7 +1,7 @@
 'use strict';
 
 const vscode = require('vscode');
-const { comparisonSources, isImageComparison } = require('./comparison');
+const { comparisonSources, resourceDetails, copyImageFileInfo, isImageComparison } = require('./comparison');
 
 const viewId = 'gitImageDiff.openComparisons';
 const t = vscode.l10n.t;
@@ -76,7 +76,7 @@ function registerOpenComparisons(context, editorType) {
       if (tab.isPreview) item.description = t('Preview');
       try {
         const { labels, sources } = comparisonSources(tab.input.uri);
-        item.tooltip = (labels ?? sources.map(uri => vscode.workspace.asRelativePath(uri))).join('\n↔\n');
+        item.tooltip = (labels ?? sources.map(uri => vscode.workspace.asRelativePath(resourceDetails(uri).file))).join('\n↔\n');
       } catch {
         item.tooltip = tab.label;
       }
@@ -108,6 +108,19 @@ function registerOpenComparisons(context, editorType) {
     if (tabs.length) return tabGroups.close(tabs, true);
   }
 
+  async function copyFiles(kind, item, selection) {
+    const resources = item instanceof vscode.Uri
+      ? [item].filter(isImageComparison)
+      : selectedTabs(item, selection).map(tab => tab.input.uri);
+    try {
+      const files = resources.flatMap(resource =>
+        comparisonSources(resource).sources.map(uri => resourceDetails(uri).file));
+      await copyImageFileInfo(files, kind);
+    } catch {
+      void vscode.window.showErrorMessage(t('Could not copy image file information.'));
+    }
+  }
+
   const commands = {
     focusComparison: item => focus(item),
     async openComparisonBeside(item) {
@@ -132,6 +145,9 @@ function registerOpenComparisons(context, editorType) {
         await vscode.commands.executeCommand('workbench.action.unpinEditor');
       }
     },
+    copyComparisonFilename: (item, selection) => copyFiles('filename', item, selection),
+    copyComparisonAbsolutePath: (item, selection) => copyFiles('absolutePath', item, selection),
+    copyComparisonRelativePath: (item, selection) => copyFiles('relativePath', item, selection),
     closeComparison: item => close(selectedTabs(item)),
     closeComparisons: (item, selection) => close(selectedTabs(item, selection)),
     closeOtherComparisons(item, selection) {

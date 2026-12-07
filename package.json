@@ -4,7 +4,7 @@
   "description": "%extension.description%",
   "publisher": "tangmingwu",
   "license": "MIT",
-  "version": "0.9.0",
+  "version": "0.9.2",
   "engines": {
     "vscode": "^1.106.1"
   },
@@ -70,6 +70,9 @@
       { "command": "gitImageDiff.keepComparisonOpen", "title": "%command.keepComparisonOpen%" },
       { "command": "gitImageDiff.pinComparison", "title": "%command.pinComparison%" },
       { "command": "gitImageDiff.unpinComparison", "title": "%command.unpinComparison%" },
+      { "command": "gitImageDiff.copyComparisonFilename", "title": "%command.copyFileName%" },
+      { "command": "gitImageDiff.copyComparisonAbsolutePath", "title": "%command.copyFullPath%" },
+      { "command": "gitImageDiff.copyComparisonRelativePath", "title": "%command.copyRelativeFilePath%" },
       { "command": "gitImageDiff.closeComparison", "title": "%command.closeComparison%", "icon": "$(close)" },
       { "command": "gitImageDiff.closeComparisons", "title": "%command.closeComparisons%" },
       { "command": "gitImageDiff.closeOtherComparisons", "title": "%command.closeOtherComparisons%" },
@@ -85,6 +88,11 @@
       { "command": "gitImageDiff.closeComparisons", "key": "delete", "mac": "backspace", "when": "focusedView == gitImageDiff.openComparisons && listFocus && !inputFocus" }
     ],
     "menus": {
+      "editor/title/context": [
+        { "command": "gitImageDiff.copyComparisonFilename", "when": "resourceScheme == git-image-diff", "group": "4_copy@10" },
+        { "command": "gitImageDiff.copyComparisonAbsolutePath", "when": "resourceScheme == git-image-diff", "group": "4_copy@20" },
+        { "command": "gitImageDiff.copyComparisonRelativePath", "when": "resourceScheme == git-image-diff", "group": "4_copy@30" }
+      ],
       "explorer/context": [
         {
           "command": "gitImageDiff.compareSelectedImages",
@@ -122,10 +130,13 @@
         { "command": "gitImageDiff.keepComparisonOpen", "when": "view == gitImageDiff.openComparisons && viewItem == comparisonPreview && !listMultiSelection", "group": "1_open@30" },
         { "command": "gitImageDiff.pinComparison", "when": "view == gitImageDiff.openComparisons && viewItem =~ /^comparison(Preview)?$/ && !listMultiSelection", "group": "2_pin" },
         { "command": "gitImageDiff.unpinComparison", "when": "view == gitImageDiff.openComparisons && viewItem == comparisonPinned && !listMultiSelection", "group": "2_pin" },
-        { "command": "gitImageDiff.closeComparisons", "when": "view == gitImageDiff.openComparisons && viewItem != comparisonGroup", "group": "3_close@10" },
-        { "command": "gitImageDiff.closeOtherComparisons", "when": "view == gitImageDiff.openComparisons && viewItem != comparisonGroup", "group": "3_close@20" },
-        { "command": "gitImageDiff.closeGroupComparisons", "when": "view == gitImageDiff.openComparisons && viewItem == comparisonGroup", "group": "3_close@10" },
-        { "command": "gitImageDiff.closeAllComparisons", "when": "view == gitImageDiff.openComparisons", "group": "3_close@30" }
+        { "command": "gitImageDiff.copyComparisonFilename", "when": "view == gitImageDiff.openComparisons && viewItem != comparisonGroup", "group": "3_copy@10" },
+        { "command": "gitImageDiff.copyComparisonAbsolutePath", "when": "view == gitImageDiff.openComparisons && viewItem != comparisonGroup", "group": "3_copy@20" },
+        { "command": "gitImageDiff.copyComparisonRelativePath", "when": "view == gitImageDiff.openComparisons && viewItem != comparisonGroup", "group": "3_copy@30" },
+        { "command": "gitImageDiff.closeComparisons", "when": "view == gitImageDiff.openComparisons && viewItem != comparisonGroup", "group": "4_close@10" },
+        { "command": "gitImageDiff.closeOtherComparisons", "when": "view == gitImageDiff.openComparisons && viewItem != comparisonGroup", "group": "4_close@20" },
+        { "command": "gitImageDiff.closeGroupComparisons", "when": "view == gitImageDiff.openComparisons && viewItem == comparisonGroup", "group": "4_close@10" },
+        { "command": "gitImageDiff.closeAllComparisons", "when": "view == gitImageDiff.openComparisons", "group": "4_close@30" }
       ],
       "commandPalette": [
         { "command": "gitImageDiff.compareSelectedImages", "when": "false" },
@@ -150,6 +161,9 @@
         { "command": "gitImageDiff.keepComparisonOpen", "when": "false" },
         { "command": "gitImageDiff.pinComparison", "when": "false" },
         { "command": "gitImageDiff.unpinComparison", "when": "false" },
+        { "command": "gitImageDiff.copyComparisonFilename", "when": "false" },
+        { "command": "gitImageDiff.copyComparisonAbsolutePath", "when": "false" },
+        { "command": "gitImageDiff.copyComparisonRelativePath", "when": "false" },
         { "command": "gitImageDiff.closeComparison", "when": "false" },
         { "command": "gitImageDiff.closeComparisons", "when": "false" },
         { "command": "gitImageDiff.closeOtherComparisons", "when": "false" },

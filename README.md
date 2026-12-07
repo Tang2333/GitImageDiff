@@ -16,6 +16,8 @@
 
 在左侧活动栏点击 **Git Image Diff**。上方的 **资源管理器** 显示工作区文件，支持在树中选中两张图片，或逐张选择后对比。下方的 **打开的对比项** 跟随编辑器标签页更新，可切换、在侧边打开、保留预览、固定或批量关闭对比项。打开多个编辑器组时，列表会按组显示。
 
+右键对比项可复制文件名、全路径或工作区相对路径。不同的源文件按左图、右图顺序逐行复制。同一路径的两个 Git 版本只复制一次。
+
 如需使用原生文件树，在命令面板运行 **视图：移动视图**（**View: Move View**），将原生资源管理器的 **文件夹** 视图移到 **Git Image Diff**。将它拖到 **打开的对比项** 上方，再通过视图标题右键菜单隐藏插件自带的 **资源管理器**。VS Code 会将原生文件树移动到新位置。
 
 ### 对比操作
@@ -36,6 +38,7 @@
 - 将鼠标移到任意图片上，三个十字会在同一帧随鼠标连续移动。修改前和修改后两栏的下方显示从 0 开始的像素 X、Y 坐标和 RGBA 值。
 - 在对比视图中右键选择 **保存**，或按 **Command+S**，在弹窗中选择 PNG 的位置和文件名。弹窗默认打开上一次成功保存的目录，重启 VS Code 后仍会记住。
 - 右键选择 **复制**，或按 **Command+C**，将同一张 PNG 写入系统剪贴板，可在支持粘贴图片的应用中使用。
+- 右键左图或右图的标题栏或图片区域，可复制该图的文件名、全路径或工作区相对路径。右键顶部编辑器标签页或差异图，可按左、右顺序复制两边的文件信息。叠加和闪烁模式的共享画面也会复制两边的信息。
 - 保存和复制都包含当前展示方式下的画面、标题栏和状态栏。鼠标停在图片上时，截图也会包含十字标记、像素坐标和 RGBA 读数。
 
 调整编辑区宽度时，图片保持原始长宽比。超出各自分栏的部分会被裁剪。
@@ -54,13 +57,13 @@
 
 ### 安装
 
-支持桌面版 VS Code 1.106.1 或更新版本。已验证基于 VS Code 1.106.1 的 CodeBuddy CN 和基于 1.107.1 的 TRAE。打开扩展面板，从右上角 `…` 菜单选择 **从 VSIX 安装…**，然后选择 `git-image-diff-0.9.0.vsix`。
+支持桌面版 VS Code 1.106.1 或更新版本。已验证基于 VS Code 1.106.1 的 CodeBuddy CN 和基于 1.107.1 的 TRAE。打开扩展面板，从右上角 `…` 菜单选择 **从 VSIX 安装…**，然后选择 `git-image-diff-0.9.2.vsix`。
 
 ### 开发
 
 用 VS Code 打开项目目录并按 `F5`，在启动的扩展开发宿主中打开 Git 仓库。使用 `npm test` 运行 Git LFS 和像素差异测试。
 
-本地打包使用 `npx @vscode/vsce package --allow-missing-repository --no-rewrite-relative-links`。发布商店时，将 `docs/images/` 下的演示动图托管到公开的 HTTPS 地址，并改用 `--baseImagesUrl` 指定资源基址。打包工具会把动图的相对路径拼接到该基址后。
+在项目根目录运行 `npx @vscode/vsce package --allow-missing-repository --no-rewrite-relative-links`。各版本的 `git-image-diff-<版本号>.vsix` 统一保存在项目根目录。发布商店时，将 `docs/images/` 下的演示动图托管到公开的 HTTPS 地址，并用 `--baseImagesUrl` 指定资源基址。打包工具会把动图的相对路径拼接到该基址后。
 
 ## English
 
@@ -71,6 +74,8 @@ To compare two files in the Explorer, select both images, right-click, and choos
 ### Git Image Diff sidebar
 
 Select **Git Image Diff** in the Activity Bar. The **Explorer** view shows workspace files and lets you compare two images from a multi-selection or select them one at a time. **Open Comparisons** follows the editor tabs and supports switching, opening to the side, keeping previews open, pinning, and closing multiple comparisons at once. The list shows editor groups when applicable.
+
+Right-click a comparison to copy its file names, full paths, or workspace-relative paths. Each distinct source file appears on a separate line, from left to right. Two Git revisions of the same path produce one line.
 
 To use the built-in file tree, run **View: Move View** from the Command Palette and move the Explorer’s **Folders** view to **Git Image Diff**. Drag it above **Open Comparisons**, then hide the extension’s **Explorer** view from the view header context menu. VS Code moves the built-in file tree to its new location.
 
@@ -92,6 +97,7 @@ Right-click the comparison to switch display modes. New comparisons use the last
 - The crosshairs track the same position across the three panes. The Before and After status bars show zero-based X and Y coordinates and RGBA values.
 - Right-click and choose **Save**, or press **Command+S**, to save the comparison as a PNG. The dialog remembers the last successful save directory across restarts.
 - Choose **Copy**, or press **Command+C**, to copy the same PNG to the system clipboard.
+- Right-click a source image or its header to copy that image’s file name, full path, or workspace-relative path. Right-click the editor tab, the difference image, or the shared image in opacity overlay or blink mode to copy both sources in left-to-right order.
 - Saved and copied images include the current view, headers, and status bars. When the pointer is over an image, they also include the crosshairs, coordinates, and RGBA values.
 
 Resizing the editor preserves each image’s aspect ratio and clips it to its pane.
@@ -110,10 +116,10 @@ Supported formats include PNG, APNG, JPEG, GIF, WebP, BMP, ICO, AVIF, and SVG. G
 
 ### Installation
 
-Supports desktop VS Code 1.106.1 and later. Tested with CodeBuddy CN based on 1.106.1 and TRAE based on 1.107.1. In the Extensions view, open the `…` menu, choose **Install from VSIX…**, and select `git-image-diff-0.9.0.vsix`.
+Supports desktop VS Code 1.106.1 and later. Tested with CodeBuddy CN based on 1.106.1 and TRAE based on 1.107.1. In the Extensions view, open the `…` menu, choose **Install from VSIX…**, and select `git-image-diff-0.9.2.vsix`.
 
 ### Development
 
 Open the project in VS Code and press `F5`. In the Extension Development Host, open a Git repository. Run `npm test` to check Git LFS and pixel differences.
 
-To build a local VSIX, run `npx @vscode/vsce package --allow-missing-repository --no-rewrite-relative-links`. For a Marketplace build, host the GIFs under `docs/images/` at public HTTPS URLs and use `--baseImagesUrl` to resolve their relative paths to the hosted files.
+Run `npx @vscode/vsce package --allow-missing-repository --no-rewrite-relative-links` from the project root. Keep each version’s `git-image-diff-<version>.vsix` in the project root. For a Marketplace build, host the GIFs under `docs/images/` at public HTTPS URLs and use `--baseImagesUrl` to resolve their relative paths to the hosted files.
