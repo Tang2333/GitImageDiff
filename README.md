@@ -6,6 +6,8 @@
 
 ![从 Git 更改、暂存区、历史提交和资源管理器打开图片对比 / Open a comparison from Changes, Staged Changes, Commit History, or Explorer](docs/images/open-comparison.gif)
 
+![从 Git Image Diff 侧栏打开对比，并在侧栏、编辑器标签页和图片标题栏复制文件信息 / Open a comparison from the Git Image Diff sidebar and copy file information from the sidebar, editor tab, or image header](docs/images/sidebar-copy.gif)
+
 ## 简体中文
 
 在 VS Code 的源代码管理面板点击已修改的图片，编辑区域会从左到右显示 **修改前**、**修改后** 和 **差异图**。
@@ -57,7 +59,7 @@
 
 ### 安装
 
-支持桌面版 VS Code 1.106.1 或更新版本。已验证基于 VS Code 1.106.1 的 CodeBuddy CN 和基于 1.107.1 的 TRAE。打开扩展面板，从右上角 `…` 菜单选择 **从 VSIX 安装…**，然后选择 `git-image-diff-0.9.2.vsix`。
+支持桌面版 VS Code 1.106.1 或更新版本。已验证基于 VS Code 1.106.1 的 CodeBuddy CN 和基于 1.107.1 的 TRAE。打开扩展面板，从右上角 `…` 菜单选择 **从 VSIX 安装…**，然后选择 `git-image-diff-0.9.3.vsix`。
 
 ### 开发
 
@@ -116,7 +118,7 @@ Supported formats include PNG, APNG, JPEG, GIF, WebP, BMP, ICO, AVIF, and SVG. G
 
 ### Installation
 
-Supports desktop VS Code 1.106.1 and later. Tested with CodeBuddy CN based on 1.106.1 and TRAE based on 1.107.1. In the Extensions view, open the `…` menu, choose **Install from VSIX…**, and select `git-image-diff-0.9.2.vsix`.
+Supports desktop VS Code 1.106.1 and later. Tested with CodeBuddy CN based on 1.106.1 and TRAE based on 1.107.1. In the Extensions view, open the `…` menu, choose **Install from VSIX…**, and select `git-image-diff-0.9.3.vsix`.
 
 ### Development
 
