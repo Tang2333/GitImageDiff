@@ -8,8 +8,12 @@ const comparisonType = 'gitImageDiff.comparisonInput';
 const comparisonScheme = 'git-image-diff';
 const imageSourceSchemes = new Set(['file', 'git', 'vscode-remote']);
 
+function isImageComparison(uri) {
+  return uri.scheme === comparisonScheme;
+}
+
 function comparisonSources(uri) {
-  if (uri.scheme !== comparisonScheme) return { sources: [uri] };
+  if (!isImageComparison(uri)) return { sources: [uri] };
 
   const { original, modified, title, labels } = JSON.parse(uri.query);
   const sources = [vscode.Uri.parse(original), vscode.Uri.parse(modified)];
@@ -110,4 +114,4 @@ function registerComparisonInput(context, viewType) {
   }
 }
 
-module.exports = { comparisonSources, registerComparisonInput, registerExplorerComparison };
+module.exports = { comparisonSources, isImageComparison, registerComparisonInput, registerExplorerComparison };

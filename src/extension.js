@@ -5,6 +5,8 @@ const path = require('node:path');
 const { parseLfsPointer, findLfsObject, downloadLfsObject } = require('./git-lfs');
 const { renderPreview, imageMimeType, isComparisonMode, isComparisonTolerance } = require('./preview');
 const { comparisonSources, registerComparisonInput, registerExplorerComparison } = require('./comparison');
+const { registerOpenComparisons } = require('./open-comparisons');
+const { registerWorkspaceFiles } = require('./workspace-files');
 
 const viewType = 'gitImageDiff.preview';
 const t = vscode.l10n.t;
@@ -289,6 +291,8 @@ function activate(context) {
   }));
   registerComparisonInput(context, viewType);
   registerExplorerComparison(context, viewType);
+  registerOpenComparisons(context, viewType);
+  registerWorkspaceFiles(context);
 }
 
 module.exports = { activate };

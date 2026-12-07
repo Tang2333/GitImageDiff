@@ -12,6 +12,14 @@
 
 在资源管理器中选中两张图片，右键选择 **使用 Git Image Diff 对比**。左右标题栏显示各自相对于工作区的路径。支持差异编辑器关联的 VS Code 也可以用 **选择以进行比较** 和 **与已选项目进行比较** 逐张选择。TRAE 1.107.1 的原生本地文件比较会打开 IDE 自带预览，进入扩展视图时请使用 **使用 Git Image Diff 对比**。
 
+### Git Image Diff 侧栏
+
+在左侧活动栏点击 **Git Image Diff**。上方的 **资源管理器** 显示工作区文件，支持在树中选中两张图片，或逐张选择后对比。下方的 **打开的对比项** 跟随编辑器标签页更新，可切换、在侧边打开、保留预览、固定或批量关闭对比项。打开多个编辑器组时，列表会按组显示。
+
+如需使用原生文件树，在命令面板运行 **视图：移动视图**（**View: Move View**），将原生资源管理器的 **文件夹** 视图移到 **Git Image Diff**。将它拖到 **打开的对比项** 上方，再通过视图标题右键菜单隐藏插件自带的 **资源管理器**。VS Code 会将原生文件树移动到新位置。
+
+### 对比操作
+
 在对比视图中右键切换展示方式。新打开的对比会沿用上次选择的方式，重启 VS Code 后也会记住。
 
 | 展示方式 | 操作 |
@@ -46,7 +54,7 @@
 
 ### 安装
 
-支持桌面版 VS Code 1.106.1 或更新版本。已验证基于 VS Code 1.106.1 的 CodeBuddy CN 和基于 1.107.1 的 TRAE。打开扩展面板，从右上角 `…` 菜单选择 **从 VSIX 安装…**，然后选择 `git-image-diff-0.8.5.vsix`。
+支持桌面版 VS Code 1.106.1 或更新版本。已验证基于 VS Code 1.106.1 的 CodeBuddy CN 和基于 1.107.1 的 TRAE。打开扩展面板，从右上角 `…` 菜单选择 **从 VSIX 安装…**，然后选择 `git-image-diff-0.9.0.vsix`。
 
 ### 开发
 
@@ -59,6 +67,14 @@
 Click a changed image in the VS Code Source Control view to see the **Before**, **After**, and **Difference** images side by side.
 
 To compare two files in the Explorer, select both images, right-click, and choose **Compare with Git Image Diff**. The headers show each file’s path relative to the workspace. VS Code versions that support diff editor associations also let you pick the files individually with **Select for Compare** and **Compare with Selected**. In TRAE 1.107.1, the native compare command opens the built-in preview. Use **Compare with Git Image Diff** to open the extension’s view.
+
+### Git Image Diff sidebar
+
+Select **Git Image Diff** in the Activity Bar. The **Explorer** view shows workspace files and lets you compare two images from a multi-selection or select them one at a time. **Open Comparisons** follows the editor tabs and supports switching, opening to the side, keeping previews open, pinning, and closing multiple comparisons at once. The list shows editor groups when applicable.
+
+To use the built-in file tree, run **View: Move View** from the Command Palette and move the Explorer’s **Folders** view to **Git Image Diff**. Drag it above **Open Comparisons**, then hide the extension’s **Explorer** view from the view header context menu. VS Code moves the built-in file tree to its new location.
+
+### Comparing images
 
 Right-click the comparison to switch display modes. New comparisons use the last selected mode, including after restarting VS Code.
 
@@ -94,7 +110,7 @@ Supported formats include PNG, APNG, JPEG, GIF, WebP, BMP, ICO, AVIF, and SVG. G
 
 ### Installation
 
-Supports desktop VS Code 1.106.1 and later. Tested with CodeBuddy CN based on 1.106.1 and TRAE based on 1.107.1. In the Extensions view, open the `…` menu, choose **Install from VSIX…**, and select `git-image-diff-0.8.5.vsix`.
+Supports desktop VS Code 1.106.1 and later. Tested with CodeBuddy CN based on 1.106.1 and TRAE based on 1.107.1. In the Extensions view, open the `…` menu, choose **Install from VSIX…**, and select `git-image-diff-0.9.0.vsix`.
 
 ### Development
 
